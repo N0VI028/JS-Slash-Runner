@@ -268,6 +268,10 @@ async function toScript(script: BuiltinScript): Promise<Script> {
       buttons: [],
     },
     data: {},
+    export_with: {
+      button: false,
+      data: false,
+    },
   };
 }
 
