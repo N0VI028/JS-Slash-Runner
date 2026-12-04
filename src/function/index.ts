@@ -142,6 +142,7 @@ import {
   _getScriptButtons,
   _getScriptInfo,
   _getScriptName,
+  _getScriptWorldbookName,
   _replaceScriptButtons,
   _replaceScriptInfo,
   _updateScriptButtonsWith,
@@ -247,6 +248,7 @@ function getTavernHelper() {
       _getScriptName,
       _getScriptInfo,
       _replaceScriptInfo,
+      _getScriptWorldbookName,
 
       // variables
       _getVariables,

@@ -123,7 +123,7 @@ export function _appendInexistentScriptButtons(
 }
 
 export function _getScriptName(this: Window): string {
-  // TODO: 对于预设脚本、角色脚本, $(window).on('pagehide') 时已经切换了角色卡, get 会失败
+  // TODO: 对于局部脚本, $(window).on('pagehide') 时 iframe 已经卸载, get 会失败
   const script = useScriptIframeRuntimesStore().get(_getScriptId.call(this));
   if (!script) {
     return '';
@@ -132,7 +132,7 @@ export function _getScriptName(this: Window): string {
 }
 
 export function _getScriptInfo(this: Window): string {
-  // TODO: 对于预设脚本、角色脚本, $(window).on('pagehide') 时已经切换了角色卡, get 会失败
+  // TODO: 对于局部脚本, $(window).on('pagehide') 时 iframe 已经卸载, get 会失败
   const script = useScriptIframeRuntimesStore().get(_getScriptId.call(this));
   if (!script) {
     return '';
@@ -146,4 +146,15 @@ export function _replaceScriptInfo(this: Window, info: string): void {
     return;
   }
   script.info = info;
+}
+
+export function _getScriptWorldbookName(this: Window): string | null {
+  // TODO: 对于局部脚本, $(window).on('pagehide') 时 iframe 已经卸载, get 会失败
+  const script_id = _getScriptId.call(this);
+  const item = useScriptIframeRuntimesStore().enabled_scripts.find(item => item.script.id === script_id);
+  const source = item ? unref(item.source) : undefined;
+  if (typeof source !== 'string' || !source.startsWith('worldbook:')) {
+    return null;
+  }
+  return source.slice('worldbook:'.length);
 }

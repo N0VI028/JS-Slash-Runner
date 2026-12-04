@@ -87,3 +87,16 @@ declare function getScriptInfo(): string;
  * @param info 新的作者注释
  */
 declare function replaceScriptInfo(info: string): void;
+
+/**
+ * 获取脚本所在的世界书名称, **只能在脚本中使用**
+ *
+ * @returns 世界书名称; 如果当前脚本不是世界书脚本, 则返回 `null`
+ *
+ * @example
+ * const worldbook_name = getScriptWorldbookName();
+ * if (worldbook_name !== null) {
+ *   const worldbook = await getWorldbook(worldbook_name);
+ * }
+ */
+declare function getScriptWorldbookName(): string | null;
