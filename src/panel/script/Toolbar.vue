@@ -20,6 +20,7 @@
 </template>
 
 <script setup lang="ts">
+import type { ScriptTarget } from '@/type/scripts';
 import Builtin from '@/panel/script/Builtin.vue';
 import FolderEditor from '@/panel/script/FolderEditor.vue';
 import ScriptEditor from '@/panel/script/ScriptEditor.vue';
@@ -32,11 +33,11 @@ import { uuidv4 } from '@sillytavern/scripts/utils';
 import { useFileDialog } from '@vueuse/core';
 
 const props = defineProps<{
-  target?: 'global' | 'character' | 'preset';
+  target?: ScriptTarget;
 }>();
 
 function openCreator(type: 'script' | 'folder') {
-  const openEditor = (target: 'global' | 'character' | 'preset') => {
+  const openEditor = (target: ScriptTarget) => {
     const editor = useModal({
       component: type === 'script' ? ScriptEditor : FolderEditor,
       attrs: {
@@ -59,7 +60,7 @@ function openCreator(type: 'script' | 'folder') {
     useModal({
       component: TargetSelector,
       attrs: {
-        onSubmit: (target: 'global' | 'character' | 'preset') => {
+        onSubmit: (target: ScriptTarget) => {
           openEditor(target);
         },
       },
@@ -67,11 +68,11 @@ function openCreator(type: 'script' | 'folder') {
   }
 }
 
-function onScriptEditorSubmit(target: 'global' | 'character' | 'preset', result: ScriptForm) {
+function onScriptEditorSubmit(target: ScriptTarget, result: ScriptForm) {
   getScriptsStoreByType(target).script_trees.push(Script.parse(result));
 }
 
-function onFolderEditorSubmit(target: 'global' | 'character' | 'preset', result: ScriptFolderForm) {
+function onFolderEditorSubmit(target: ScriptTarget, result: ScriptFolderForm) {
   getScriptsStoreByType(target).script_trees.push(ScriptFolder.parse(result));
 }
 
@@ -85,7 +86,7 @@ const {
   directory: false,
 });
 
-async function handleImport(target: 'global' | 'character' | 'preset', files_list: FileList | null) {
+async function handleImport(target: ScriptTarget, files_list: FileList | null) {
   if (!files_list) {
     return;
   }
@@ -119,7 +120,7 @@ async function handleImport(target: 'global' | 'character' | 'preset', files_lis
 let importDisposer: ReturnType<typeof onChange> | null = null;
 function openImport() {
   importDisposer?.off();
-  const doImport = (target: 'global' | 'character' | 'preset') => {
+  const doImport = (target: ScriptTarget) => {
     reset();
     importDisposer = onChange(selected => {
       handleImport(target, selected);
@@ -135,7 +136,7 @@ function openImport() {
     useModal({
       component: TargetSelector,
       attrs: {
-        onSubmit: (target: 'global' | 'character' | 'preset') => {
+        onSubmit: (target: ScriptTarget) => {
           doImport(target);
         },
       },

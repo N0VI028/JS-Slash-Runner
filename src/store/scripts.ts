@@ -1,7 +1,8 @@
 import { useCharacterSettingsStore, useGlobalSettingsStore, usePresetSettingsStore } from '@/store/settings';
-import { isScript, ScriptTree } from '@/type/scripts';
+import { useWorldbookScriptsStore } from '@/store/scripts_worldbook';
+import { isScript, ScriptTarget, ScriptTree } from '@/type/scripts';
 
-function createScriptsStore(type: 'global' | 'character' | 'preset') {
+function createScriptsStore(type: Exclude<ScriptTarget, 'worldbook'>) {
   return defineStore(`${type}_scripts`, () => {
     let enabled: Ref<boolean>;
     let script_trees: Ref<ScriptTree[]>;
@@ -99,9 +100,7 @@ export const useGlobalScriptsStore = createScriptsStore('global');
 export const useCharacterScriptsStore = createScriptsStore('character');
 export const usePresetScriptsStore = createScriptsStore('preset');
 
-export function getScriptsStoreByType(
-  target: 'global' | 'character' | 'preset',
-): ReturnType<typeof useGlobalScriptsStore> {
+export function getScriptsStoreByType(target: ScriptTarget): ReturnType<typeof useGlobalScriptsStore> {
   switch (target) {
     case 'global':
       return useGlobalScriptsStore();
@@ -109,5 +108,8 @@ export function getScriptsStoreByType(
       return useCharacterScriptsStore();
     case 'preset':
       return usePresetScriptsStore();
+    case 'worldbook':
+      // 当前在脚本界面选中的世界书
+      return useWorldbookScriptsStore() as unknown as ReturnType<typeof useGlobalScriptsStore>;
   }
 }

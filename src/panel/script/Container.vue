@@ -47,24 +47,25 @@
 <script setup lang="ts">
 import FolderItem from '@/panel/script/FolderItem.vue';
 import ScriptItem from '@/panel/script/ScriptItem.vue';
-import { getScriptsStoreByType, useGlobalScriptsStore } from '@/store/scripts';
-import { isScript } from '@/type/scripts';
+import { getScriptsStoreByType } from '@/store/scripts';
+import { isScript, ScriptTarget, ScriptTree } from '@/type/scripts';
 import { uuidv4 } from '@sillytavern/scripts/utils';
 import { SortableEvent, VueDraggable } from 'vue-draggable-plus';
 
-const store = defineModel<ReturnType<typeof useGlobalScriptsStore>>({ required: true });
+/** 只依赖 enabled 和 script_trees, 以便同时用于全局/角色/预设脚本库和世界书脚本库 */
+const store = defineModel<{ enabled: boolean; script_trees: ScriptTree[] }>({ required: true });
 
 const props = defineProps<{
   title: string;
   description?: string;
-  target: 'global' | 'character' | 'preset';
+  target: ScriptTarget;
   group?: string;
 }>();
 
 const actual_group = computed(() => props.group ?? `TH-scripts-${props.target}`);
 
 const emit = defineEmits<{
-  move: [id: string, target: 'global' | 'character' | 'preset'];
+  move: [id: string, target: ScriptTarget];
 }>();
 
 provide<Ref<boolean>>('container_enabled', toRef(store.value, 'enabled'));
@@ -83,12 +84,12 @@ const handleDelete = (id: string) => {
   _.remove(store.value.script_trees, script => script.id === id);
 };
 
-const handleMove = (id: string, target: 'global' | 'character' | 'preset') => {
+const handleMove = (id: string, target: ScriptTarget) => {
   const removed = _.remove(store.value.script_trees, script => script.id === id);
   getScriptsStoreByType(target).script_trees.push(...removed);
 };
 
-const handleCopy = (id: string, target: 'global' | 'character' | 'preset') => {
+const handleCopy = (id: string, target: ScriptTarget) => {
   const script = _.find(store.value.script_trees, script => script.id === id);
   if (!script) {
     return;

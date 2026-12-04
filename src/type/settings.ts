@@ -78,12 +78,16 @@ export const GlobalSettings = z
             global: z.boolean().default(true),
             presets: z.array(z.coerce.string()).default([]),
             characters: z.array(z.coerce.string()).default([]),
+            /** 已启用脚本的世界书名称 */
+            worldbooks: z.array(z.coerce.string()).default([]),
           })
           .prefault({}),
         popuped: z
           .object({
             presets: z.array(z.coerce.string()).default([]),
             characters: z.array(z.coerce.string()).default([]),
+            /** 已询问过是否启用脚本的世界书名称 */
+            worldbooks: z.array(z.coerce.string()).default([]),
           })
           .prefault({}),
         scripts: z.array(ScriptTree).default([]),

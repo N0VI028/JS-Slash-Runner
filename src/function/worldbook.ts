@@ -7,6 +7,14 @@ import {
 } from '@/function/lorebook';
 import { RawCharacter } from '@/function/raw_character';
 import { reloadEditor, reloadEditorDebounced } from '@/util/compatibility';
+import {
+  BINDING_UID,
+  isBindingEntry,
+  makeRawBindingEntry,
+  MAX_UID,
+  mergeBindings,
+  readBinding,
+} from '@/util/worldbook_binding';
 import { saveSettingsDebounced } from '@sillytavern/script';
 import {
   createNewWorldInfo,
@@ -331,8 +339,6 @@ function fromWorldbookEntry(
 function handleWorldbookEntriesCollision(
   entries: PartialDeep<WorldbookEntry>[],
 ): Array<Pick<WorldbookEntry, 'uid'> & PartialDeep<WorldbookEntry & _ImplicitKeys>> {
-  const MAX_UID = 1_000_000 as const;
-
   const uid_set = new Set<number>();
   const handle_uid_collision = (index: number | undefined) => {
     if (index === undefined) {
@@ -365,7 +371,21 @@ export async function getWorldbook(worldbook_name: string): Promise<WorldbookEnt
     data => (data! as { entries: { [uid: number]: _OriginalWorldbookEntry & _ImplicitKeys } }) ?? {},
   );
 
-  return klona(_(original_worldbook_entries.entries).values().sortBy('displayIndex').map(toWorldbookEntry).value());
+  const [binding_entries, normal_entries] = _(original_worldbook_entries.entries)
+    .values()
+    .sortBy('displayIndex')
+    .partition(entry => isBindingEntry(entry))
+    .value();
+  const result = normal_entries.map(toWorldbookEntry);
+  if (binding_entries.length > 0) {
+    const binding = readBinding(original_worldbook_entries)!;
+    result.push(
+      toWorldbookEntry(
+        makeRawBindingEntry(binding, result.length) as unknown as _OriginalWorldbookEntry & _ImplicitKeys,
+      ),
+    );
+  }
+  return klona(result);
 }
 
 export async function createWorldbook(worldbook_name: string, worldbook: WorldbookEntry[] = []): Promise<boolean> {
@@ -391,15 +411,19 @@ export async function createOrReplaceWorldbook(
     }
   }
   if (is_existing || worldbook.length > 0) {
-    await saveWorldInfo(worldbook_name, {
-      entries: _.merge(
-        {},
-        ..._(handleWorldbookEntriesCollision(worldbook))
-          .map(fromWorldbookEntry)
-          .map(entry => ({ [entry.uid]: entry }))
-          .value(),
-      ),
-    });
+    const [binding_entries, normal_entries] = _.partition(worldbook, entry => isBindingEntry(entry));
+    const entries = _.merge(
+      {},
+      ..._(handleWorldbookEntriesCollision(normal_entries))
+        .map(fromWorldbookEntry)
+        .map(entry => ({ [entry.uid]: entry }))
+        .value(),
+    );
+    const binding = mergeBindings(binding_entries);
+    if (binding && binding.scripts.length > 0) {
+      entries[BINDING_UID] = makeRawBindingEntry(binding, normal_entries.length);
+    }
+    await saveWorldInfo(worldbook_name, { entries });
     switch (render) {
       case 'debounced':
         reloadEditorDebounced(worldbook_name);
@@ -451,12 +475,12 @@ export async function createWorldbookEntries(
   const worldbook = await updateWorldbookWith(
     worldbook_name,
     data => {
-      slice_start = data.length;
+      slice_start = data.filter(entry => !isBindingEntry(entry)).length;
       return [...data, ...new_entries];
     },
     options,
   );
-  return { worldbook, new_entries: worldbook.slice(slice_start) };
+  return { worldbook, new_entries: worldbook.filter(entry => !isBindingEntry(entry)).slice(slice_start) };
 }
 
 export async function deleteWorldbookEntries(

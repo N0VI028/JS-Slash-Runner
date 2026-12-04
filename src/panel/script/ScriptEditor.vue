@@ -133,6 +133,7 @@
 </template>
 
 <script setup lang="ts">
+import type { ScriptTarget } from '@/type/scripts';
 import MaximizeEditor from '@/panel/script/MaximizeEditor.vue';
 import { ScriptForm } from '@/panel/script/type';
 import { createReusableTemplate } from '@vueuse/core';
@@ -142,7 +143,7 @@ const [DefineMaximizeButton, MaximizeButton] = createReusableTemplate();
 
 const props = defineProps<{
   script?: ScriptForm;
-  target: 'global' | 'character' | 'preset';
+  target: ScriptTarget;
 }>();
 
 const emit = defineEmits<{

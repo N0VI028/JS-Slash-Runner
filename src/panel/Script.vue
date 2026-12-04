@@ -17,13 +17,41 @@
       <Container
         v-model="character_scripts"
         :title="t`角色脚本`"
-        :description="t`绑定到当前角色卡`"
+        :description="t`绑定到角色卡` + ` '${character_name}'`"
         target="character"
       />
     </template>
 
     <Divider />
-    <Container v-model="preset_scripts" :title="t`预设脚本`" :description="t`绑定到当前预设`" target="preset" />
+    <Container
+      v-model="preset_scripts"
+      :title="t`预设脚本`"
+      :description="t`绑定到预设` + ` '${preset_name}'`"
+      target="preset"
+    />
+
+    <Divider />
+    <div class="mt-0.5 flex flex-col gap-0.25">
+      <div class="font-bold">{{ t`世界书脚本` }}</div>
+      <select v-model="worldbook_selected_name" class="text_pole">
+        <option :value="undefined">{{ t`未选择世界书` }}</option>
+        <template v-for="group in worldbook_groups" :key="group.label">
+          <optgroup v-if="group.names.length > 0" :label="group.label">
+            <option v-for="name in group.names" :key="name" :value="name">
+              {{ formatWorldbookOption(name, group.inactive) }}
+            </option>
+          </optgroup>
+        </template>
+      </select>
+    </div>
+    <Container
+      v-if="worldbook_selected_name !== undefined"
+      :key="worldbook_selected_name"
+      v-model="scripts_worldbook"
+      :title="t`世界书脚本`"
+      :description="t`绑定到世界书` + ` '${worldbook_selected_name}'`"
+      target="worldbook"
+    />
 
     <Teleport to="body">
       <Iframe
@@ -68,6 +96,7 @@ import { useResolveIdConflict } from '@/panel/script/use_resolve_id_conflict';
 import { useScriptIframeRuntimesStore } from '@/store/iframe_runtimes';
 import { useCharacterScriptsStore, useGlobalScriptsStore, usePresetScriptsStore } from '@/store/scripts';
 import { useCharacterSettingsStore, useGlobalSettingsStore, usePresetSettingsStore } from '@/store/settings';
+import { useWorldbookScriptsStore } from '@/store/scripts_worldbook';
 import { eventSource } from '@sillytavern/script';
 
 const search_input = ref<RegExp | null>(null);
@@ -75,15 +104,46 @@ provide('search_input', search_input);
 provide('during_sorting_item', ref(false));
 
 const { name: preset_name } = storeToRefs(usePresetSettingsStore());
-const { avatar: character_avatar } = storeToRefs(useCharacterSettingsStore());
+const { avatar: character_avatar, name: character_name } = storeToRefs(useCharacterSettingsStore());
 
 const global_settings = useGlobalSettingsStore();
 const global_scripts = useGlobalScriptsStore();
 const preset_scripts = usePresetScriptsStore();
 const character_scripts = useCharacterScriptsStore();
 
-useResolveIdConflict(preset_name, character_avatar, global_scripts, preset_scripts, character_scripts);
-useCheckEnablementPopup(preset_name, character_avatar, global_settings, preset_scripts, character_scripts);
+const scripts_worldbook = useWorldbookScriptsStore();
+const { selected_name: worldbook_selected_name } = storeToRefs(scripts_worldbook);
+function formatWorldbookOption(name: string, inactive: boolean): string {
+  const count = scripts_worldbook.script_counts[name];
+  if (count === undefined) {
+    return `${name} (${t`未加载`})`;
+  }
+  return `${name} (${count.enabled}/${count.total})` + (inactive ? ` (${t`未启用`})` : '');
+}
+const worldbook_groups = computed(() => [
+  { label: t`当前启用的全局世界书`, names: scripts_worldbook.categories.global, inactive: false },
+  { label: t`角色卡世界书`, names: scripts_worldbook.categories.character, inactive: false },
+  { label: t`聊天世界书`, names: scripts_worldbook.categories.chat, inactive: false },
+  { label: t`user人设世界书`, names: scripts_worldbook.categories.persona, inactive: false },
+  { label: t`未启用的世界书`, names: scripts_worldbook.categories.others, inactive: true },
+]);
+
+useResolveIdConflict(
+  preset_name,
+  character_avatar,
+  global_scripts,
+  preset_scripts,
+  character_scripts,
+  scripts_worldbook,
+);
+useCheckEnablementPopup(
+  preset_name,
+  character_avatar,
+  global_settings,
+  preset_scripts,
+  character_scripts,
+  scripts_worldbook,
+);
 
 const { runtimes, button_map } = toRefs(useScriptIframeRuntimesStore());
 const { use_blob_url, use_cleanup_protector } = toRefs(useGlobalSettingsStore().settings.render);

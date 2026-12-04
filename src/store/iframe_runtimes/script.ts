@@ -1,5 +1,6 @@
 import { useCharacterScriptsStore, useGlobalScriptsStore, usePresetScriptsStore } from '@/store/scripts';
 import { useGlobalSettingsStore } from '@/store/settings';
+import { useWorldbookScriptsStore } from '@/store/scripts_worldbook';
 import { Script } from '@/type/scripts';
 import { getStringHash, uuidv4 } from '@sillytavern/scripts/utils';
 
@@ -13,6 +14,7 @@ export const useScriptIframeRuntimesStore = defineStore('script_iframe_runtimes'
   const global_scripts = useGlobalScriptsStore();
   const preset_scripts = usePresetScriptsStore();
   const character_scripts = useCharacterScriptsStore();
+  const scripts_worldbook = useWorldbookScriptsStore();
 
   const reload_memos = ref<{ [id: string]: string }>({});
   const reload = (id: string) => {
@@ -27,6 +29,8 @@ export const useScriptIframeRuntimesStore = defineStore('script_iframe_runtimes'
     return global_settings.app_ready
       ? _([global_scripts, preset_scripts, character_scripts])
           .flatMap(store => store.enabled_scripts.map(script => ({ source: store.source, script })))
+          // 世界书脚本可能来自多本世界书, 每个脚本有各自的来源
+          .concat(scripts_worldbook.enabled_scripts_with_source)
           .value()
       : [];
   });

@@ -1,3 +1,4 @@
+import { useWorldbookScriptsStore } from '@/store/scripts_worldbook';
 import { useCharacterScriptsStore, useGlobalScriptsStore, usePresetScriptsStore } from '@/store/scripts';
 import { isScript, ScriptTree } from '@/type/scripts';
 import { uuidv4 } from '@sillytavern/scripts/utils';
@@ -30,7 +31,14 @@ export function useResolveIdConflict(
   global_scripts: ReturnType<typeof useGlobalScriptsStore>,
   preset_scripts: ReturnType<typeof usePresetScriptsStore>,
   character_scripts: ReturnType<typeof useCharacterScriptsStore>,
+  scripts_worldbook?: ReturnType<typeof useWorldbookScriptsStore>,
 ) {
+  if (scripts_worldbook) {
+    // 只修改用户选中的世界书, 避免写入大量世界书
+    watch([() => scripts_worldbook.selected_name, () => scripts_worldbook.script_trees], () => {
+      resolveConflictScriptTrees(scripts_worldbook.script_trees, global_scripts, preset_scripts, character_scripts);
+    });
+  }
   watch(character_avatar, () => {
     resolveConflictScriptTrees(character_scripts.script_trees, global_scripts, preset_scripts);
   });

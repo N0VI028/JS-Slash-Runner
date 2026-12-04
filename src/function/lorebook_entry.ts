@@ -1,4 +1,5 @@
 import { reloadEditorDebounced } from '@/util/compatibility';
+import { BINDING_UID, isBindingEntry, MAX_UID, normalizeBinding } from '@/util/worldbook_binding';
 import { loadWorldInfo, saveWorldInfo, world_names } from '@sillytavern/scripts/world-info';
 
 type LorebookEntry = {
@@ -201,7 +202,11 @@ export async function getLorebookEntries(
   }
 
   const data = (await loadWorldInfo(lorebook)) as { entries: { [uid: number]: _OriginalLorebookEntry } };
-  let entries: LorebookEntry[] = _(data.entries).values().map(toLorebookEntry).value();
+  let entries: LorebookEntry[] = _(data.entries)
+    .values()
+    .sortBy(entry => (isBindingEntry(entry) ? 1 : 0))
+    .map(toLorebookEntry)
+    .value();
   if (filter !== 'none') {
     entries = entries.filter(entry =>
       Object.entries(filter).every(([field, expected_value]) => {
@@ -306,8 +311,6 @@ function fromPartialLorebookEntry(
   );
 }
 
-const MAX_UID = 1_000_000;
-
 function handleLorebookEntriesCollision(
   entries: Partial<LorebookEntry>[],
 ): Array<Pick<LorebookEntry, 'uid' | 'display_index'> & Partial<LorebookEntry>> {
@@ -342,14 +345,26 @@ export async function replaceLorebookEntries(lorebook: string, entries: Partial<
     throw Error(`未能找到世界书 '${lorebook}'`);
   }
 
+  // LorebookEntry 不含 extra, 需要从原有数据中保留酒馆助手绑定数据条目的 extra
+  const old_data = (await loadWorldInfo(lorebook)) as { entries: Record<string, Record<string, any>> } | null;
+  const binding_extras = new Map(
+    _.values(old_data?.entries ?? {})
+      .filter(isBindingEntry)
+      .map(entry => [entry.uid as number, entry.extra] as const),
+  );
+
   const data = {
     entries: _.merge(
       {},
       ...handleLorebookEntriesCollision(entries)
         .map(fromPartialLorebookEntry)
+        .map(entry =>
+          binding_extras.has(entry.uid) ? { ...entry, extra: klona(binding_extras.get(entry.uid)) } : entry,
+        )
         .map(entry => ({ [entry.uid]: entry })),
     ),
   };
+  normalizeBinding(data);
   await saveWorldInfo(lorebook, data);
   reloadEditorDebounced(lorebook);
 }
@@ -387,7 +402,7 @@ export async function createLorebookEntries(
 ): Promise<{ entries: LorebookEntry[]; new_uids: number[] }> {
   const new_uids: number[] = [];
   const updated_entries = await updateLorebookEntriesWith(lorebook, data => {
-    const uid_set = new Set(data.map(entry => entry.uid));
+    const uid_set = new Set([...data.map(entry => entry.uid), BINDING_UID]);
     const get_free_uid = () => {
       for (let i = 0; i < MAX_UID; ++i) {
         if (!uid_set.has(i)) {

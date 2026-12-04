@@ -47,6 +47,7 @@
 </template>
 
 <script setup lang="ts">
+import type { ScriptTarget } from '@/type/scripts';
 import Popup from '@/panel/component/Popup.vue';
 import ScriptEditor from '@/panel/script/ScriptEditor.vue';
 import ScriptExport from '@/panel/script/ScriptExport.vue';
@@ -72,7 +73,7 @@ const [DefineToolButton, ToolButton] = createReusableTemplate<{
 const script = defineModel<Script>({ required: true });
 const props = withDefaults(
   defineProps<{
-    target: 'global' | 'character' | 'preset';
+    target: ScriptTarget;
     folderEnabled?: boolean;
   }>(),
   { folderEnabled: true },
@@ -80,8 +81,8 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   delete: [id: string];
-  move: [id: string, target: 'global' | 'character' | 'preset'];
-  copy: [id: string, target: 'global' | 'character' | 'preset'];
+  move: [id: string, target: ScriptTarget];
+  copy: [id: string, target: ScriptTarget];
 }>();
 
 const container_enabled = inject<Ref<boolean>>('container_enabled', ref(true));
@@ -150,7 +151,7 @@ const { open: openMoveConfirm } = useModal({
   component: TargetSelector,
   attrs: {
     target: props.target,
-    onSubmit: (target: 'global' | 'character' | 'preset') => {
+    onSubmit: (target: ScriptTarget) => {
       if (props.target === target) {
         return;
       }
@@ -217,7 +218,7 @@ const copyScript = () => {
   useModal({
     component: TargetSelector,
     attrs: {
-      onSubmit: (target: 'global' | 'character' | 'preset') => {
+      onSubmit: (target: ScriptTarget) => {
         emit('copy', script.value.id, target);
       },
     },

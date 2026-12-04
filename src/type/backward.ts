@@ -126,10 +126,12 @@ export const GlobalSettings = z
           global: settings.script.global_script_enabled,
           presets: [],
           characters: settings.script.characters_with_scripts,
+          worldbooks: [],
         },
         popuped: {
           presets: [],
           characters: [],
+          worldbooks: [],
         },
         scripts: settings.script.scriptsRepository,
       },

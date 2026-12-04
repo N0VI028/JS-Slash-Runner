@@ -32,12 +32,13 @@
 </template>
 
 <script setup lang="ts">
+import type { ScriptTarget } from '@/type/scripts';
 import { ScriptFolderForm } from '@/panel/script/type';
 import { getSmartThemeQuoteColor } from '@/util/color';
 import { showFontAwesomePicker } from '@sillytavern/scripts/utils';
 import PickColors from 'vue-pick-colors';
 
-const props = defineProps<{ scriptFolder?: ScriptFolderForm; target: 'global' | 'character' | 'preset' }>();
+const props = defineProps<{ scriptFolder?: ScriptFolderForm; target: ScriptTarget }>();
 
 const emit = defineEmits<{
   submit: [script: ScriptFolderForm];

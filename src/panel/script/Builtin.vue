@@ -63,6 +63,7 @@
 </template>
 
 <script setup lang="ts">
+import type { ScriptTarget } from '@/type/scripts';
 import Popup from '@/panel/component/Popup.vue';
 import TargetSelector from '@/panel/script/TargetSelector.vue';
 import { getScriptsStoreByType } from '@/store/scripts';
@@ -279,7 +280,7 @@ async function importScript(builtin: BuiltinScript) {
   useModal({
     component: TargetSelector,
     attrs: {
-      onSubmit: async (target: 'global' | 'character' | 'preset') => {
+      onSubmit: async (target: ScriptTarget) => {
         const script = await toScript(builtin);
         getScriptsStoreByType(target).script_trees.push(script);
         toastr.success(t`成功导入脚本: '${script.name}'`);

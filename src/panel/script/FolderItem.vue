@@ -83,6 +83,7 @@
 </template>
 
 <script setup lang="ts">
+import type { ScriptTarget } from '@/type/scripts';
 import Popup from '@/panel/component/Popup.vue';
 import FolderEditor from '@/panel/script/FolderEditor.vue';
 import FolderExport from '@/panel/script/FolderExport.vue';
@@ -103,12 +104,12 @@ const [DefineScriptFolderButton, ScriptFolderButton] = createReusableTemplate<{
 const script_folder = defineModel<ScriptFolder>({ required: true });
 
 const props = defineProps<{
-  target: 'global' | 'character' | 'preset';
+  target: ScriptTarget;
 }>();
 
 const emit = defineEmits<{
   delete: [id: string];
-  move: [id: string, target: 'global' | 'character' | 'preset'];
+  move: [id: string, target: ScriptTarget];
 }>();
 
 const container_enabled = inject<Ref<boolean>>('container_enabled', ref(true));
@@ -181,7 +182,7 @@ const { open: openMoveConfirm } = useModal({
   component: TargetSelector,
   attrs: {
     target: props.target,
-    onSubmit: (target: 'global' | 'character' | 'preset') => {
+    onSubmit: (target: ScriptTarget) => {
       if (props.target === target) {
         return;
       }
@@ -258,13 +259,13 @@ const handleScriptDelete = (id: string) => {
 };
 
 // TODO: 这里的和 Container 的明显重复, 应该合并
-const handleScriptMove = (id: string, target: 'global' | 'character' | 'preset') => {
+const handleScriptMove = (id: string, target: ScriptTarget) => {
   const removed = _.remove(script_folder.value.scripts, script => script.id === id);
   getScriptsStoreByType(target).script_trees.push(...removed);
 };
 
 // TODO: 这里的和 Container 的明显重复, 应该合并
-const handleScriptCopy = (id: string, target: 'global' | 'character' | 'preset') => {
+const handleScriptCopy = (id: string, target: ScriptTarget) => {
   const script = _.find(script_folder.value.scripts, script => script.id === id);
   if (!script) {
     return;

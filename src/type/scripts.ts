@@ -55,3 +55,6 @@ export function isScriptFolder(script_tree: ScriptTree): script_tree is ScriptFo
 export function flattenScriptTree(script_tree: ScriptTree): Script[] {
   return script_tree.type === 'folder' ? script_tree.scripts : [script_tree];
 }
+
+/** 脚本库目标; 'worldbook' 指当前在脚本界面选中的世界书 */
+export type ScriptTarget = 'global' | 'character' | 'preset' | 'worldbook';
