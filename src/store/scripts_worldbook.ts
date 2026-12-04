@@ -1,10 +1,12 @@
+import { collectExportSummaryItems, showExportSummaryToast } from '@/panel/script/export_by';
 import { useGlobalSettingsStore } from '@/store/settings/global';
-import { isScript, Script, ScriptTree } from '@/type/scripts';
+import { flattenScriptTree, isScript, Script, ScriptTree } from '@/type/scripts';
 import { setting_field } from '@/type/settings';
 import { reloadEditorDebounced } from '@/util/compatibility';
 import { getBindingEntries, readBinding, WorldbookBinding, writeBinding } from '@/util/worldbook_binding';
 import { characters, chat_metadata, event_types, eventSource, this_chid } from '@sillytavern/script';
 import { power_user } from '@sillytavern/scripts/power-user';
+import { download } from '@sillytavern/scripts/utils';
 import {
   loadWorldInfo,
   METADATA_KEY,
@@ -406,6 +408,57 @@ export const useWorldbookScriptsStore = defineStore('scripts_worldbook', () => {
         });
     },
     { immediate: true },
+  );
+
+  /**
+   * 导出世界书时按脚本的导出设置清理脚本变量和按钮.
+   * 酒馆的导出按钮直接下载其闭包中的世界书数据且每次显示世界书时都会 `.off('click')` 重新绑定,
+   * 因此在捕获阶段拦截点击, 自行生成导出数据
+   */
+  document.addEventListener(
+    'click',
+    event => {
+      if (!(event.target instanceof Element) || event.target.closest('#world_popup_export') === null) {
+        return;
+      }
+      const name = world_names[Number($('#world_editor_select').val())];
+      if (!name) {
+        return;
+      }
+      event.preventDefault();
+      event.stopImmediatePropagation();
+
+      (async () => {
+        const data = (await loadWorldInfo(name)) as Parameters<typeof writeBinding>[0] | null;
+        if (!data) {
+          return;
+        }
+        // 优先使用内存中的绑定数据, 它可能包含尚未保存到文件的修改
+        const binding = klona(isLoaded(name) ? toRaw(bindings.value[name]) : readBinding(data));
+        const original_scripts = klona(binding?.scripts ?? []);
+        if (binding) {
+          binding.scripts.flatMap(flattenScriptTree).forEach(script => {
+            if (!script.export_with.data) {
+              script.data = {};
+            }
+            if (!script.export_with.button) {
+              script.button.buttons = [];
+            }
+          });
+        }
+        if (binding !== undefined || getBindingEntries(data).length > 0) {
+          writeBinding(data, binding);
+        }
+        // 导入角色卡世界书时留下的原始数据, 导出时无用
+        _.unset(data, 'originalData');
+        download(JSON.stringify(data), `${name}.json`, 'application/json');
+        showExportSummaryToast(t`世界书`, collectExportSummaryItems(original_scripts, binding?.scripts ?? []));
+      })().catch(error => {
+        console.error(`导出世界书 '${name}' 失败`, error);
+        toastr.error(String(error), t`导出世界书失败`);
+      });
+    },
+    true,
   );
 
   /** 已读取的世界书的脚本数量; 未读取的世界书不在其中 */

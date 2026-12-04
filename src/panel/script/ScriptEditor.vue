@@ -59,7 +59,7 @@
       </div>
       <div v-if="props.target !== 'global'" class="TH-script-editor-container">
         <strong>{{ t`导出选项` }}</strong>
-        <small>{{ t`控制此脚本随角色卡/预设导出时是否包含以下内容` }}</small>
+        <small>{{ t`控制此脚本随角色卡/预设/世界书导出时是否包含以下内容` }}</small>
         <div class="mt-0.5 flex w-full flex-wrap items-center gap-2">
           <label class="flex cursor-pointer items-center gap-0.25">
             <input v-model="script.export_with.data" type="checkbox" />
