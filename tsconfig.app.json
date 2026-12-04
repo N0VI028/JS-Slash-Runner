@@ -25,6 +25,7 @@
     "moduleDetection": "auto",
     "moduleResolution": "bundler",
     "isolatedModules": true,
+    "skipLibCheck": true,
     "importHelpers": true,
     "allowUmdGlobalAccess": true,
     "allowSyntheticDefaultImports": true,
@@ -49,5 +50,6 @@
   "exclude": [
     "**/node_modules/**",
     "**/dist/**",
+    "../../../../scripts/extensions/third-party/**/*.js", // other extensions' JS bloats tsserver
   ]
 }
