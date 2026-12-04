@@ -4,6 +4,13 @@
 ### 📕脚本库
 
 - 新增了**世界书绑定脚本**功能
+- 没想好世界书绑定正则怎么做, 作为临时方案, 在内置库添加了**`全局正则捆绑包`脚本**. 它能将全局正则捆绑到脚本上, 随脚本导入、开关
+
+[>点击下载示例世界书: 可点击的选择框<](https://gitgud.io/StageDog/tavern_resource/-/raw/main/src/世界书/可点击的选择框/【可点击的选择框】.json?ref_type=heads&inline=false)
+
+### 📦函数
+
+- 新增 `getScriptWorldbookName` 函数, 用于在世界书脚本内获取脚本所在的世界书名称
 
 ## 4.12.3
 
