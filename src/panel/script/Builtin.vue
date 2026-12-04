@@ -192,6 +192,11 @@ const categories: Category[] = [
         content_url: 'https://testingcf.jsdelivr.net/gh/StageDog/tavern_resource/dist/酒馆助手/角色卡绑定预设/index.js',
         info_url: 'https://testingcf.jsdelivr.net/gh/StageDog/tavern_resource/src/酒馆助手/角色卡绑定预设/README.md',
       },
+      {
+        name: t`全局正则捆绑包: 将正则捆绑到脚本上, 随脚本导入、开关`,
+        content_url: 'https://testingcf.jsdelivr.net/gh/StageDog/tavern_resource/dist/酒馆助手/全局正则捆绑包/index.js',
+        info_url: 'https://testingcf.jsdelivr.net/gh/StageDog/tavern_resource/src/酒馆助手/全局正则捆绑包/README.md',
+      },
     ],
   },
   {
