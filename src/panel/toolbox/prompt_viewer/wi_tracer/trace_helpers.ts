@@ -88,7 +88,9 @@ export function findDisplayTarget(
   const direct = role === null ? group?.[0] : group?.find(item => item.info.role === role);
   if (direct) {
     const child = direct.children.find(item => item.info.identifier === identifier) ?? direct.children[0];
-    if (child) return { display: direct, child };
+    if (child) {
+      return { display: direct, child };
+    }
   }
   return null;
 }
@@ -138,15 +140,21 @@ export type SegmentInput = {
  */
 export function addSegment(ctx: TraceContext, input: SegmentInput): void {
   const display_item = ctx.display[input.index];
-  if (!display_item) return;
+  if (!display_item) {
+    return;
+  }
 
   const pre = textContent(display_item.info.content);
   const end = input.start + input.text.length;
-  if (input.verified_override !== true && pre.slice(input.start, end) !== input.text) return;
+  if (input.verified_override !== true && pre.slice(input.start, end) !== input.text) {
+    return;
+  }
 
   const pair = ctx.pairs.get(input.index);
   const projected = pair ? projectSpan(pair.pre, pair.post, input.start, end) : null;
-  if (!projected) return;
+  if (!projected) {
+    return;
+  }
 
   ctx.report.segments.push({
     messageIndex: pair.messageIndex,
@@ -163,7 +171,9 @@ export function addSegment(ctx: TraceContext, input: SegmentInput): void {
  * 重建当前预设集合
  */
 export function getPresetCollection(): Array<Record<string, unknown>> {
-  if (replay_cache.preset !== null) return replay_cache.preset;
+  if (replay_cache.preset !== null) {
+    return replay_cache.preset;
+  }
   try {
     const pm = promptManager as unknown as {
       getPromptCollection?: (type: string) => { collection?: unknown[] };
@@ -237,7 +247,9 @@ async function enumerateBlocksForOrder(
   for (let r = 0; r < 3; r++) {
     const has_preset = prompts.some(p => promptBelongsToBlock(p, order, r));
     const has_ext = order === 100 && (await getMemoizedExtPart(depth, r)).parts.length > 0;
-    if (has_preset || has_ext) blocks.push({ order, role: r, has_extension: has_ext });
+    if (has_preset || has_ext) {
+      blocks.push({ order, role: r, has_extension: has_ext });
+    }
   }
   return blocks;
 }
@@ -252,7 +264,9 @@ export function getRelevantDepths(): number[] {
       depths.add(Number(prompt.depth));
     }
   }
-  for (const depth of getAbsoluteInjectionDepths()) depths.add(depth);
+  for (const depth of getAbsoluteInjectionDepths()) {
+    depths.add(depth);
+  }
   return [...depths].filter(depth => depth >= 0).sort((a, b) => a - b);
 }
 
@@ -264,7 +278,9 @@ export function getRelevantDepths(): number[] {
 export async function getMemoizedExtPart(depth: number, role: number): Promise<ExtPartReplay> {
   const key = `${depth}-${role}`;
   const hit = replay_cache.ext_part.get(key);
-  if (hit) return hit;
+  if (hit) {
+    return hit;
+  }
   const result = await replayExtensionPromptPart(depth, role, tracer_state.ext);
   replay_cache.ext_part.set(key, result);
   return result;
@@ -277,7 +293,9 @@ export async function getMemoizedExtPart(depth: number, role: number): Promise<E
  */
 export async function enumerateInjectionBlocks(depth: number): Promise<InjectionBlock[]> {
   const cached = replay_cache.blocks.get(depth);
-  if (cached) return cached;
+  if (cached) {
+    return cached;
+  }
 
   const prompts = absolutePromptsAt(depth);
   const orders = collectInjectionOrders(prompts);
@@ -299,7 +317,9 @@ export async function enumerateInjectionBlocks(depth: number): Promise<Injection
 export async function countInjectionsBefore(depth: number): Promise<number> {
   let count = 0;
   for (const d of getRelevantDepths()) {
-    if (d >= depth) break;
+    if (d >= depth) {
+      break;
+    }
     const blocks = await enumerateInjectionBlocks(d);
     count += blocks.length;
   }
@@ -330,7 +350,9 @@ export function getMaxChatHistoryNumber(display: DisplayMessage[]): number {
       const match = identifier.match(/^chatHistory-(\d+)$/);
       if (match) {
         const n = Number(match[1]);
-        if (n > max) max = n;
+        if (n > max) {
+          max = n;
+        }
       }
     }
   }

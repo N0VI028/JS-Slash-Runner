@@ -20,7 +20,7 @@
         <i class="fa-solid" :class="[script.enabled ? 'fa-toggle-on' : 'fa-toggle-off']" />
       </div>
       <DefineToolButton v-slot="{ name, icon }">
-        <div class="menu_button interactable mt-0! mr-0.5 mb-0! p-[5px]!" :title="name">
+        <div class="menu_button interactable my-0! mr-0.5 p-[5px]!" :title="name">
           <i class="fa-solid" :class="icon"></i>
         </div>
       </DefineToolButton>

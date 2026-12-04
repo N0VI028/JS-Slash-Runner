@@ -22,9 +22,7 @@
         <Divider />
         <Item type="plain">
           <template #title>{{ t`忽略隐藏楼层` }}</template>
-          <template #description>{{
-            t`不渲染已经被设置为AI不可见的楼层，且不计入渲染深度设定的楼层数`
-          }}</template>
+          <template #description>{{ t`不渲染已经被设置为AI不可见的楼层，且不计入渲染深度设定的楼层数` }}</template>
           <template #content>
             <Toggle id="TH-render-depth-ignore-hidden" v-model="depth_ignore_hidden" />
           </template>
@@ -68,7 +66,9 @@
         <Item type="plain">
           <template #title>{{ t`启用兜底清理` }}</template>
           <template #description>
-            {{ t`对脚本附加的界面如悬浮球等进行兜底清理, 避免脚本关闭后界面残留；但遇到这种情况更建议提醒脚本作者修复` }}
+            {{
+              t`对脚本附加的界面如悬浮球等进行兜底清理, 避免脚本关闭后界面残留；但遇到这种情况更建议提醒脚本作者修复`
+            }}
           </template>
           <template #content>
             <Toggle id="TH-render-use-cleanup-protector" v-model="use_cleanup_protector" />
@@ -117,8 +117,16 @@ import { event_types } from '@sillytavern/script';
 import { useModal } from 'vue-final-modal';
 
 const global_settings = useGlobalSettingsStore();
-const { enabled, collapse_code_block, allow_streaming, use_blob_url, use_cleanup_protector, optimize_hljs, depth, depth_ignore_hidden } =
-  toRefs(global_settings.settings.render);
+const {
+  enabled,
+  collapse_code_block,
+  allow_streaming,
+  use_blob_url,
+  use_cleanup_protector,
+  optimize_hljs,
+  depth,
+  depth_ignore_hidden,
+} = toRefs(global_settings.settings.render);
 const { enabled: macro_enabled } = toRefs(global_settings.settings.macro);
 
 const collapse_code_block_options = [

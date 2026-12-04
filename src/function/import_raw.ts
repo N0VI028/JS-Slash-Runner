@@ -12,7 +12,7 @@ import { convertCharacterBook, saveWorldInfo, world_names } from '@sillytavern/s
 // TODO: name -> name_or_avatar? 但是 .json 后缀怎么办
 export async function importRawCharacter(name: string, content: Blob): Promise<Response> {
   name = name.replace(/\.(?:png|json)$/, '');
-  const avatar = name + '.png' as `${string}.png`;
+  const avatar = (name + '.png') as `${string}.png`;
 
   const old_worldbook_name = RawCharacter.find({ name })?.data?.extensions?.world;
 

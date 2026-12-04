@@ -114,7 +114,9 @@ function parseJsonContent(content: any[]): { text: string; images: { url: string
         }
         case 'image_url': {
           const url: string = _.get(item, 'image_url.url', '');
-          if (!url) break;
+          if (!url) {
+            break;
+          }
           images.push({ url });
           break;
         }

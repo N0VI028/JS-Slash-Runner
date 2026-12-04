@@ -130,7 +130,9 @@ class StreamingProcessor {
       // @ts-expect-error 兼容酒馆旧版本
       const message = cleanUpMessage(data.text, false, false, false, this.stoppingStrings);
       const before_end_payload: { message: string; reasoning?: string } = { message };
-      if (data.reasoning) before_end_payload.reasoning = data.reasoning;
+      if (data.reasoning) {
+        before_end_payload.reasoning = data.reasoning;
+      }
       eventSource.emit('js_generation_before_end', before_end_payload, this.generationId);
       eventSource.emit('js_generation_ended', message, this.generationId, data.reasoning || undefined);
       data.text = message;
@@ -186,7 +188,7 @@ class StreamingProcessor {
     } catch (err) {
       if (!this.isFinished) {
         this.onErrorStreaming();
-        throw Error(`Generate method error: ${err}`);
+        throw Error(`Generate method error: ${err}`, { cause: err });
       }
       this.messageBuffer = '';
       return this.result;
@@ -198,7 +200,9 @@ class StreamingProcessor {
 }
 
 function resolveProxyPreset(customApi: CustomApiConfig): CustomApiConfig {
-  if (!customApi.proxy_preset) return customApi;
+  if (!customApi.proxy_preset) {
+    return customApi;
+  }
 
   const preset = proxies.find(p => p.name === customApi.proxy_preset?.trim());
   if (!preset) {
@@ -367,10 +371,14 @@ async function* sendChatCompletionRequestStreaming(
   try {
     while (true) {
       const { done, value } = await reader.read();
-      if (done) break;
+      if (done) {
+        break;
+      }
 
       const rawData = value.data;
-      if (rawData === '[DONE]') break;
+      if (rawData === '[DONE]') {
+        break;
+      }
 
       tryParseStreamingError(response, rawData);
 
@@ -411,11 +419,12 @@ async function sendCustomApiRequestNonStreaming(
   toolOptions?: { tools?: ToolDefinition[]; tool_choice?: ToolChoice },
   jsonSchema?: JsonSchema,
 ): Promise<any> {
-  const source = resolveToolCallSource({
-    customSource: customApi.source,
-    hasCustomApiUrl: Boolean(customApi.apiurl),
-    defaultSource: oai_settings.chat_completion_source,
-  }) ?? 'openai';
+  const source =
+    resolveToolCallSource({
+      customSource: customApi.source,
+      hasCustomApiUrl: Boolean(customApi.apiurl),
+      defaultSource: oai_settings.chat_completion_source,
+    }) ?? 'openai';
   const settings = {
     ...oai_settings,
     chat_completion_source: source,
@@ -489,15 +498,21 @@ async function handleResponse(
   const toolCalls = hasTools && toolCallSource ? extractToolCallsForSupportedSources(response, toolCallSource) : null;
 
   const before_end_payload: { message: string; reasoning?: string } = { message: content };
-  if (reasoning) before_end_payload.reasoning = reasoning;
+  if (reasoning) {
+    before_end_payload.reasoning = reasoning;
+  }
   eventSource.emit('js_generation_before_end', before_end_payload, generationId);
   eventSource.emit('js_generation_ended', content, generationId, reasoning || undefined);
 
-  return createGenerateResult(content, {
-    ...(reasoning ? { reasoning } : {}),
-    ...(reasoningSignature ? { reasoning_signature: reasoningSignature } : {}),
-    ...(toolCalls ? { tool_calls: toolCalls } : {}),
-  }, shouldReturnReasoning);
+  return createGenerateResult(
+    content,
+    {
+      ...(reasoning ? { reasoning } : {}),
+      ...(reasoningSignature ? { reasoning_signature: reasoningSignature } : {}),
+      ...(toolCalls ? { tool_calls: toolCalls } : {}),
+    },
+    shouldReturnReasoning,
+  );
 }
 
 /**
@@ -520,11 +535,15 @@ function wrapStreamingResult(
         }))
       : undefined;
 
-  return createGenerateResult(streamingProcessor.result, {
-    ...(streamingProcessor.reasoning ? { reasoning: streamingProcessor.reasoning } : {}),
-    ...(streamingProcessor.reasoningSignature ? { reasoning_signature: streamingProcessor.reasoningSignature } : {}),
-    ...(toolCalls ? { tool_calls: toolCalls } : {}),
-  }, shouldReturnReasoning);
+  return createGenerateResult(
+    streamingProcessor.result,
+    {
+      ...(streamingProcessor.reasoning ? { reasoning: streamingProcessor.reasoning } : {}),
+      ...(streamingProcessor.reasoningSignature ? { reasoning_signature: streamingProcessor.reasoningSignature } : {}),
+      ...(toolCalls ? { tool_calls: toolCalls } : {}),
+    },
+    shouldReturnReasoning,
+  );
 }
 
 export async function generateResponse(
@@ -538,7 +557,7 @@ export async function generateResponse(
   jsonSchema?: JsonSchema,
   shouldReturnReasoning = false,
 ): Promise<string | GenerateDetailedResult> {
-  let result: string | GenerateDetailedResult = '';
+  let result: string | GenerateDetailedResult;
   const { source, supportedSource, effectiveToolOptions, effectiveJsonSchema } = resolveEffectiveToolCallOptions(
     customApi,
     toolOptions,
@@ -551,7 +570,7 @@ export async function generateResponse(
       try {
         await imageProcessingSetup.imageProcessingPromise;
       } catch (imageError: any) {
-        throw new Error(`图片处理失败: ${imageError?.message || '未知错误'}`);
+        throw new Error(`图片处理失败: ${imageError?.message || '未知错误'}`, { cause: imageError });
       }
     }
     if (generationId === undefined || generationId === '') {
@@ -613,7 +632,14 @@ export async function generateResponse(
         } else {
           oai_settings.stream_openai = false;
           const response = await sendOpenAIRequest('normal', generateData.prompt, abortController.signal);
-          result = await handleResponse(response, generationId, hasTools, source, supportedSource, shouldReturnReasoning);
+          result = await handleResponse(
+            response,
+            generationId,
+            hasTools,
+            source,
+            supportedSource,
+            shouldReturnReasoning,
+          );
         }
       } finally {
         eventSource.removeListener(event_types.CHAT_COMPLETION_SETTINGS_READY, optionsInjector);

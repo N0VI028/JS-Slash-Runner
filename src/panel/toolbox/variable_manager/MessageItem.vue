@@ -4,8 +4,8 @@
       <!-- prettier-ignore-attribute -->
       <button
         class="
-          flex w-full cursor-pointer items-center justify-between rounded-t-sm border-none bg-(--SmartThemeQuoteColor)/20
-          px-0.5 py-0.25 th-text-sm
+          flex w-full cursor-pointer items-center justify-between rounded-t-sm border-none
+          bg-(--SmartThemeQuoteColor)/20 px-0.5 py-0.25 th-text-sm
         "
         @click="toggleCollapse"
       >
@@ -95,7 +95,9 @@ onMounted(() => {
   nextTick(() => {
     const container = editorContainerRef.value;
     const mount = toolbarMountRef.value;
-    if (!container || !mount) return;
+    if (!container || !mount) {
+      return;
+    }
 
     const moveToolbars = () => {
       for (const selector of TOOLBAR_SELECTORS) {
@@ -108,7 +110,9 @@ onMounted(() => {
       // 库可能异步分批创建 DOM，确保顺序始终为 menu → navigation-bar
       for (const selector of TOOLBAR_SELECTORS) {
         const el = mount.querySelector(selector);
-        if (el) mount.appendChild(el);
+        if (el) {
+          mount.appendChild(el);
+        }
       }
     };
 

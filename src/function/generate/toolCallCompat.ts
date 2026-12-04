@@ -204,8 +204,12 @@ function normalizeToolCall(input: {
 
 function mergeToolCallDelta(target: Record<string, any>, delta: Record<string, any>): void {
   for (const key in delta) {
-    if (!Object.prototype.hasOwnProperty.call(delta, key)) continue;
-    if (key === '__proto__' || key === 'constructor') continue;
+    if (!Object.prototype.hasOwnProperty.call(delta, key)) {
+      continue;
+    }
+    if (key === '__proto__' || key === 'constructor') {
+      continue;
+    }
 
     const deltaValue = delta[key];
     const targetValue = target[key];

@@ -70,7 +70,9 @@ export async function getModelList(custom_api: { apiurl: string; key?: string })
  */
 export function stopGenerationById(id: string) {
   const entry = generationControllers.get(id);
-  if (!entry) return false;
+  if (!entry) {
+    return false;
+  }
 
   entry.abortController.abort(`生成 ID '${id}' 已停止`);
   generationControllers.delete(id);
@@ -209,7 +211,12 @@ export function convertGenerateWithCustomPreset(config: GenerateConfig): Generat
   );
 
   const custom_api = { ...config.custom_api };
-  const setValidly = (param: string, value: number | undefined, min: number | null =null, max: number | null =null) => {
+  const setValidly = (
+    param: string,
+    value: number | undefined,
+    min: number | null = null,
+    max: number | null = null,
+  ) => {
     if (typeof value !== 'number') {
       return;
     }
@@ -220,7 +227,7 @@ export function convertGenerateWithCustomPreset(config: GenerateConfig): Generat
       value = Math.min(max, value);
     }
     _.set(custom_api, param, value);
-  }
+  };
   setValidly('max_tokens', preset.settings.max_completion_tokens);
   setValidly('temperature', preset.settings.temperature, 0, 2);
   setValidly('frequency_penalty', preset.settings.frequency_penalty, -2, 2);

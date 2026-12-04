@@ -44,9 +44,13 @@ export async function prepareAndOverrideData(
   const getOverrideContent = <T extends keyof detail.OverrideConfig>(
     identifier: T,
   ): detail.OverrideConfig[T] | undefined => {
-    if (!config.overrides) return undefined;
+    if (!config.overrides) {
+      return undefined;
+    }
     const value = config.overrides[identifier];
-    if (typeof value === 'boolean') return undefined;
+    if (typeof value === 'boolean') {
+      return undefined;
+    }
     return value;
   };
 
@@ -248,7 +252,9 @@ function setPersonaDescriptionExtensionPrompt() {
  */
 async function handleInjectedPrompts(promptConfig: Omit<detail.GenerateParams, 'user_input'>) {
   // generateRaw 的注入提示词会由代码自行注入, 不必在此注入
-  if (!promptConfig || !Array.isArray(promptConfig.inject) || !promptConfig.use_preset) return;
+  if (!promptConfig || !Array.isArray(promptConfig.inject) || !promptConfig.use_preset) {
+    return;
+  }
   injectPrompts(
     promptConfig.inject.map(prompt => ({ id: `TH-CustomInjects-${uuidv4()}`, ...prompt })),
     { once: true },
@@ -369,7 +375,9 @@ function processWorldInfoDepth(worldInfoDepth: any[]) {
 async function processMessageExamples(mesExamplesArray: string[], worldInfoExamples: any[]): Promise<string[]> {
   // 处理世界信息中的示例
   for (const example of worldInfoExamples) {
-    if (!example.content.length) continue;
+    if (!example.content.length) {
+      continue;
+    }
 
     const formattedExample = baseChatReplace(example.content, name1, name2);
     const cleanedExample = parseMesExamples(formattedExample);

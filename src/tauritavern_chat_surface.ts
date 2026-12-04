@@ -5,7 +5,7 @@ import { useGlobalSettingsStore } from '@/store/settings';
 import { isFrontend } from '@/util/is_frontend';
 import { chat } from '@sillytavern/script';
 import { version } from '@/util/tavern';
-import {compare} from 'compare-versions'
+import { compare } from 'compare-versions';
 import { h, render } from 'vue';
 
 type DetachedContext = { mesid: number; content: HTMLElement };

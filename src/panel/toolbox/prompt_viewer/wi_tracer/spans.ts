@@ -70,6 +70,8 @@ function walkSpans(parts: string[], separator: string, lead: number): Span[] {
  * @returns 段在 content 中的起点；后缀不匹配时返回 null
  */
 export function locateFromEnd(content: string, value: string, part: Span): number | null {
-  if (!content.endsWith(value)) return null;
+  if (!content.endsWith(value)) {
+    return null;
+  }
   return content.length - value.length + part.start;
 }

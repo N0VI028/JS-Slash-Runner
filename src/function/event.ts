@@ -270,11 +270,13 @@ export const tavern_events = {
 export type SendingMessage = {
   role: 'user' | 'assistant' | 'system' | 'tool';
 
-  content?: string | Array<
-    | { type: 'text'; text: string }
-    | { type: 'image_url'; image_url: { url: string; detail: 'auto' | 'low' | 'high' } }
-    | { type: 'video_url'; video_url: { url: string } }
-  >;
+  content?:
+    | string
+    | Array<
+        | { type: 'text'; text: string }
+        | { type: 'image_url'; image_url: { url: string; detail: 'auto' | 'low' | 'high' } }
+        | { type: 'video_url'; video_url: { url: string } }
+      >;
 
   tool_call_id?: string;
   tool_calls?: Array<{
@@ -299,7 +301,10 @@ export type ListenerType = {
   [iframe_events.STREAM_TOKEN_RECEIVED_FULLY]: (full_text: string, generation_id: string) => void;
   [iframe_events.STREAM_TOKEN_RECEIVED_INCREMENTALLY]: (incremental_text: string, generation_id: string) => void;
   [iframe_events.REASONING_TOKEN_RECEIVED_FULLY]: (full_reasoning: string, generation_id: string) => void;
-  [iframe_events.REASONING_TOKEN_RECEIVED_INCREMENTALLY]: (incremental_reasoning: string, generation_id: string) => void;
+  [iframe_events.REASONING_TOKEN_RECEIVED_INCREMENTALLY]: (
+    incremental_reasoning: string,
+    generation_id: string,
+  ) => void;
   [iframe_events.GENERATION_ENDED]: (text: string, generation_id: string, reasoning?: string) => void;
 
   [tavern_events.APP_READY]: () => void;

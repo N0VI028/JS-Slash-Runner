@@ -63,7 +63,9 @@ export function buildWiBuckets(entries: WiEntrySnapshot[]): WiBuckets {
 
   for (const entry of sorted) {
     const text = wiSegmentText(entry);
-    if (!text) continue;
+    if (!text) {
+      continue;
+    }
     dispatchSegmentToBucket(buckets, { entry, text });
   }
 
@@ -129,7 +131,9 @@ function addDepthSegment(depth: WiDepthBucket[], segment: WiSegment): void {
  */
 function addOutletSegment(outlets: Record<string, WiSegment[]>, segment: WiSegment): void {
   const name = segment.entry.outletName;
-  if (!name) return;
+  if (!name) {
+    return;
+  }
   outlets[name] = [...(outlets[name] ?? []), segment];
 }
 
@@ -170,10 +174,18 @@ async function filterExtensionPromptItems(
   const sorted = [...source].sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
 
   for (const prompt of sorted) {
-    if (!prompt || prompt.position != extension_prompt_types.IN_CHAT || !prompt.value) continue;
-    if (prompt.depth !== undefined && prompt.depth !== depth) continue;
-    if (prompt.role !== undefined && prompt.role !== role) continue;
-    if (typeof prompt.filter === 'function' && !(await (prompt.filter as () => Promise<boolean>)())) continue;
+    if (!prompt || prompt.position != extension_prompt_types.IN_CHAT || !prompt.value) {
+      continue;
+    }
+    if (prompt.depth !== undefined && prompt.depth !== depth) {
+      continue;
+    }
+    if (prompt.role !== undefined && prompt.role !== role) {
+      continue;
+    }
+    if (typeof prompt.filter === 'function' && !(await (prompt.filter as () => Promise<boolean>)())) {
+      continue;
+    }
     parts.push({ key: prompt.key, value: String(prompt.value).trim() });
   }
 

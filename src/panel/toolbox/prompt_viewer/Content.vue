@@ -70,11 +70,11 @@ import { splitBySpans, type WiMark } from '@/panel/toolbox/prompt_viewer/wi_trac
 import { chunkBy } from '@/util/algorithm';
 
 type DisplayBlock = {
-  text: string; 
-  base: number; 
-  matched: boolean; 
-  intrinsicSizeLh: number; 
-  expandable: boolean; 
+  text: string;
+  base: number;
+  matched: boolean;
+  intrinsicSizeLh: number;
+  expandable: boolean;
 };
 
 const props = defineProps<{
@@ -100,7 +100,10 @@ watch(
     }
 
     if (search_input !== null && matched_only) {
-      const line_starts = _.concat(0, [...content.matchAll(/\n/g)].map(match => match.index + 1));
+      const line_starts = _.concat(
+        0,
+        [...content.matchAll(/\n/g)].map(match => match.index + 1),
+      );
       const line_count = line_starts.length;
 
       const offsetToLine = (offset: number): number => {
@@ -240,7 +243,6 @@ const decorated_blocks = computed(() => {
 .TH-wi-piece {
   @apply my-0.25;
 }
-
 
 .TH-wi-badge-row {
   @apply sticky top-0 z-1 mb-0.25 bg-(--SmartThemeBlurTintColor) py-px text-(--SmartThemeBodyColor);

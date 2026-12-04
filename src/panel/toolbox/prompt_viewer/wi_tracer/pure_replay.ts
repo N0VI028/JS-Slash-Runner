@@ -99,7 +99,9 @@ export function getWiFormatPrefixLength(
   substitute: (text: string) => string = text => text,
 ): number | null {
   const matches = format.match(/\{\d+\}/g) ?? [];
-  if (matches.length !== 1) return null;
+  if (matches.length !== 1) {
+    return null;
+  }
   const index = format.indexOf(matches[0]);
   return substitute(format.slice(0, index)).length;
 }

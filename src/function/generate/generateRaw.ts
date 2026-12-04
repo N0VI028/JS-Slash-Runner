@@ -356,12 +356,20 @@ async function populationInjectionPrompts(
     if (Object.hasOwn(extension_prompts, key)) {
       // @ts-expect-error 类型正确
       const prompt = extension_prompts[key];
-      if (knownExtensionPrompts.includes(key)) continue;
-      if (!prompt.value) continue;
-      if (![extension_prompt_types.BEFORE_PROMPT, extension_prompt_types.IN_PROMPT].includes(prompt.position)) continue;
+      if (knownExtensionPrompts.includes(key)) {
+        continue;
+      }
+      if (!prompt.value) {
+        continue;
+      }
+      if (![extension_prompt_types.BEFORE_PROMPT, extension_prompt_types.IN_PROMPT].includes(prompt.position)) {
+        continue;
+      }
 
       const hasFilter = typeof prompt.filter === 'function';
-      if (hasFilter && !(await prompt.filter())) continue;
+      if (hasFilter && !(await prompt.filter())) {
+        continue;
+      }
 
       injectionPrompts.push({
         identifier: key.replace(/\W/g, '_'),
@@ -436,7 +444,10 @@ async function filteredGetExtensionPrompt(
   };
   const promptPromises = Object.keys(extension_prompts)
     .sort()
-    .filter(x => x !== '2_floating_prompt' && !/^customDepthWI(?:-\d+-\d+|_\d+_\d+)$/.test(x) && !/TH-CustomInjects-.+/.test(x))
+    .filter(
+      x =>
+        x !== '2_floating_prompt' && !/^customDepthWI(?:-\d+-\d+|_\d+_\d+)$/.test(x) && !/TH-CustomInjects-.+/.test(x),
+    )
     // @ts-expect-error 无视类型
     .map(x => extension_prompts[x])
     .filter(x => x.position == position && x.value)

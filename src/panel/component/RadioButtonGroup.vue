@@ -41,7 +41,9 @@ const emit = defineEmits<Emits>();
  * @param value 选项值
  */
 const selectOption = (value: string | number) => {
-  if (props.modelValue === value) return;
+  if (props.modelValue === value) {
+    return;
+  }
   emit('update:modelValue', value);
 };
 </script>

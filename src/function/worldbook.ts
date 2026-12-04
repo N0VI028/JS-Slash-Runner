@@ -47,10 +47,15 @@ type CharWorldbooks = {
   primary: string | null;
   additional: string[];
 };
-export function getCharWorldbookNames(character_name_or_id: LiteralUnion<'current', string | `${string}.png`>): CharWorldbooks {
+export function getCharWorldbookNames(
+  character_name_or_id: LiteralUnion<'current', string | `${string}.png`>,
+): CharWorldbooks {
   return getCharLorebooks({ name: character_name_or_id });
 }
-export async function rebindCharWorldbooks(character_name_or_id: LiteralUnion<'current', string | `${string}.png`>, char_worldbooks: CharWorldbooks): Promise<void> {
+export async function rebindCharWorldbooks(
+  character_name_or_id: LiteralUnion<'current', string | `${string}.png`>,
+  char_worldbooks: CharWorldbooks,
+): Promise<void> {
   if (character_name_or_id !== 'current') {
     throw Error(`目前不支持对非当前角色卡调用 bindCharWorldbooks`);
   }
@@ -162,14 +167,14 @@ type _ImplicitKeys = {
   matchWholeWords: null;
   useGroupScoring: null;
   automationId: '';
-  ignoreBudget: false,
-  outletName: '',
-  triggers: [],
+  ignoreBudget: false;
+  outletName: '';
+  triggers: [];
   characterFilter: {
-    isExclude: false,
-    names: [],
-    tags: [],
-  },
+    isExclude: false;
+    names: [];
+    tags: [];
+  };
 };
 type _OriginalWorldbookEntry = {
   uid: number;
@@ -351,7 +356,6 @@ function handleWorldbookEntriesCollision(
     uid: handle_uid_collision(entry.uid),
   }));
 }
-
 
 export async function getWorldbook(worldbook_name: string): Promise<WorldbookEntry[]> {
   if (!getWorldbookNames().includes(worldbook_name)) {

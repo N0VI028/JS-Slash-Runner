@@ -40,7 +40,9 @@ function replaceVhInContent(content: string): string {
   content = content.replace(
     /(style\s*=\s*(["']))([^"'"]*?)(\2)/gi,
     (match, prefix: string, _quote: string, styleContent: string, suffix: string) => {
-      if (!/min-height\s*:\s*[^;]*vh/i.test(styleContent)) return match;
+      if (!/min-height\s*:\s*[^;]*vh/i.test(styleContent)) {
+        return match;
+      }
       const replaced = styleContent.replace(
         /(min-height\s*:\s*)([^;]*?\d+(?:\.\d+)?vh)/gi,
         (_m, p1: string, p2: string) => {
@@ -55,7 +57,9 @@ function replaceVhInContent(content: string): string {
   content = content.replace(
     /(\.style\.minHeight\s*=\s*(["']))([\s\S]*?)(\2)/gi,
     (match, prefix: string, _q: string, val: string, suffix: string) => {
-      if (!/\b\d+(?:\.\d+)?vh\b/i.test(val)) return match;
+      if (!/\b\d+(?:\.\d+)?vh\b/i.test(val)) {
+        return match;
+      }
       const converted = convertVhToVariable(val);
       return `${prefix}${converted}${suffix}`;
     },
@@ -65,7 +69,9 @@ function replaceVhInContent(content: string): string {
   content = content.replace(
     /(setProperty\s*\(\s*(["'])min-height\2\s*,\s*(["']))([\s\S]*?)(\3\s*\))/gi,
     (match, prefix: string, _q1: string, _q2: string, val: string, suffix: string) => {
-      if (!/\b\d+(?:\.\d+)?vh\b/i.test(val)) return match;
+      if (!/\b\d+(?:\.\d+)?vh\b/i.test(val)) {
+        return match;
+      }
       const converted = convertVhToVariable(val);
       return `${prefix}${converted}${suffix}`;
     },

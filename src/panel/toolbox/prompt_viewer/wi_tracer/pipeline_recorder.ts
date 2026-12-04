@@ -20,7 +20,9 @@ let original_get_chat: (() => unknown[]) | null = null;
  */
 export function uninstallPipelineRecorder(): void {
   install_count = Math.max(0, install_count - 1);
-  if (install_count > 0) return;
+  if (install_count > 0) {
+    return;
+  }
 
   if (original_squash) {
     ChatCompletion.prototype.squashSystemMessages = original_squash;
@@ -57,7 +59,9 @@ function recordSquashBefore(instance: unknown): void {
  */
 function recordGetChat(instance: unknown): void {
   try {
-    if (recorded_squash_before) return;
+    if (recorded_squash_before) {
+      return;
+    }
     const messagesObj = (instance as { messages?: { flatten?: () => unknown[] } })?.messages;
     const rawList = messagesObj?.flatten?.();
     if (Array.isArray(rawList)) {
@@ -74,7 +78,9 @@ function recordGetChat(instance: unknown): void {
  */
 export function installPipelineRecorder(): () => void {
   install_count++;
-  if (install_count > 1) return uninstallPipelineRecorder;
+  if (install_count > 1) {
+    return uninstallPipelineRecorder;
+  }
 
   original_squash = ChatCompletion.prototype.squashSystemMessages;
   ChatCompletion.prototype.squashSystemMessages = async function (this: unknown): Promise<void> {

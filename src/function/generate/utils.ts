@@ -27,7 +27,9 @@ export async function convertFileToBase64(img: File | string): Promise<string | 
     try {
       if (typeof img === 'string') {
         const response = await fetch(img, { method: 'GET', cache: 'force-cache' });
-        if (!response.ok) throw new Error('Failed to fetch image');
+        if (!response.ok) {
+          throw new Error('Failed to fetch image');
+        }
         const blob = await response.blob();
         processedImg = await getBase64Async(blob);
       } else {
@@ -37,7 +39,7 @@ export async function convertFileToBase64(img: File | string): Promise<string | 
       return undefined;
     }
   } else {
-    processedImg = img
+    processedImg = img;
   }
   return processedImg;
 }

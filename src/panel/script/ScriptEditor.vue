@@ -20,14 +20,14 @@
           class="text_pole relative w-full overflow-hidden font-(family-name:--monoFontFamily)!"
           style="height: 67.6px"
         >
-          <pre class="m-0 p-0 leading-normal break-words whitespace-pre-wrap" style="font-family: inherit">{{
+          <pre class="m-0 p-0 leading-normal wrap-break-word whitespace-pre-wrap" style="font-family: inherit">{{
             truncatedPreview
           }}</pre>
           <!-- prettier-ignore-attribute -->
           <div
             class="
-              pointer-events-none absolute right-0 bottom-0 left-0 flex h-[40px] items-center justify-center
-              bg-gradient-to-t from-(--black70a) to-transparent
+              pointer-events-none absolute inset-x-0 bottom-0 flex h-[40px] items-center justify-center bg-linear-to-t
+              from-(--black70a) to-transparent
             "
           >
             <button class="menu_button interactable pointer-events-auto text-xs!" @click="toggleContent">
@@ -214,7 +214,9 @@ const hideInlineDataEditor = ref(false);
 
 function openMaximize(target: MaximizeTarget) {
   console.log('openMaximize', target);
-  if (target === 'data') hideInlineDataEditor.value = true;
+  if (target === 'data') {
+    hideInlineDataEditor.value = true;
+  }
 
   const modal = useModal({
     component: MaximizeEditor,
@@ -231,10 +233,14 @@ function openMaximize(target: MaximizeTarget) {
           // 一次性替换，减少深度 diff 带来的渲染/计算成本
           script.value.data = klona(payload.data);
         }
-        if (target === 'data') hideInlineDataEditor.value = false;
+        if (target === 'data') {
+          hideInlineDataEditor.value = false;
+        }
       },
       onClosed: () => {
-        if (target === 'data') hideInlineDataEditor.value = false;
+        if (target === 'data') {
+          hideInlineDataEditor.value = false;
+        }
       },
     },
   });

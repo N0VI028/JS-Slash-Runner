@@ -1,5 +1,5 @@
 <template>
-  <div class="flex h-full w-full flex-col overflow-hidden">
+  <div class="flex size-full flex-col overflow-hidden">
     <div class="relative flex h-4 shrink-0 justify-start py-0.5">
       <template v-for="({ name }, index) in tabs" :key="index">
         <div :class="['TH-tab-item', { 'TH-tab-active': active_tab === index }]" @click="active_tab = index">
@@ -38,9 +38,7 @@ const tabs = computed(() =>
       { name: t`消息楼层`, component: Message },
     ]),
 );
-const active_tab = useValidatedTab('TH-VariableManager:active_tab', 0, () =>
-  tabs.value.map((_, index) => index),
-);
+const active_tab = useValidatedTab('TH-VariableManager:active_tab', 0, () => tabs.value.map((_, index) => index));
 </script>
 
 <style lang="scss" scoped>

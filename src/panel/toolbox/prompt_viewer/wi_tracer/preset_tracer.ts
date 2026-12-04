@@ -123,11 +123,15 @@ function isRelativePresetVerified(display_text: string, content: string, identif
 function resolveSingleRelativePreset(prompt: Record<string, unknown>, ctx: TraceContext): void {
   const identifier = String(prompt.identifier ?? '');
   const content = String(prompt.content ?? '');
-  if (!identifier || !content.trim()) return;
+  if (!identifier || !content.trim()) {
+    return;
+  }
 
   const role = typeof prompt.role === 'string' ? prompt.role : null;
   const target = findDisplayTarget(ctx.by_identifier, identifier, role);
-  if (!target) return;
+  if (!target) {
+    return;
+  }
 
   const display_text = textContent(target.child.info.content);
   const snapshot = toRelativePresetEntry(prompt, identifier);
@@ -154,7 +158,9 @@ async function resolveAbsolutePresets(ctx: TraceContext): Promise<void> {
 
   for (const depth of depths) {
     const prompts = absolutePromptsAt(depth);
-    if (!prompts.length) continue;
+    if (!prompts.length) {
+      continue;
+    }
 
     const before_count = await countInjectionsBefore(depth);
     const blocks = await enumerateInjectionBlocks(depth);
@@ -179,7 +185,9 @@ function resolveDepthBlocks(
   for (let block_index = 0; block_index < blocks.length; block_index++) {
     const block = blocks[block_index];
     const block_prompts = prompts.filter(prompt => promptBelongsToBlock(prompt, block.order, block.role));
-    if (!block_prompts.length) continue;
+    if (!block_prompts.length) {
+      continue;
+    }
 
     const target = resolveDepthBlockTarget({
       by_identifier: ctx.by_identifier,
@@ -190,7 +198,9 @@ function resolveDepthBlocks(
       block_index,
       role: block.role,
     });
-    if (!target) continue;
+    if (!target) {
+      continue;
+    }
 
     dispatchAbsolutePromptSegments(block_prompts, target, ctx);
   }

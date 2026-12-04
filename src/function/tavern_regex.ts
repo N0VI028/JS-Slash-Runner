@@ -12,7 +12,7 @@ import {
   saveSettings,
   saveSettingsDebounced,
   substituteParams,
-  this_chid
+  this_chid,
 } from '@sillytavern/script';
 import { RegexScriptData } from '@sillytavern/scripts/char-data';
 import { extension_settings } from '@sillytavern/scripts/extensions';
@@ -329,8 +329,7 @@ export async function replaceTavernRegexes(regexes: TavernRegex[], option?: Repl
 }
 
 type TavernRegexUpdater =
-  | ((regexes: TavernRegex[]) => TavernRegex[])
-  | ((regexes: TavernRegex[]) => Promise<TavernRegex[]>);
+  ((regexes: TavernRegex[]) => TavernRegex[]) | ((regexes: TavernRegex[]) => Promise<TavernRegex[]>);
 
 export async function updateTavernRegexesWith(
   updater: TavernRegexUpdater,

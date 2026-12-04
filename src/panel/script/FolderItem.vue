@@ -22,7 +22,7 @@
       <div class="flex shrink-0 flex-wrap items-center">
         <!-- prettier-ignore-attribute -->
         <div
-          class="mt-0! mr-0.5 mb-0! cursor-pointer"
+          class="my-0! mr-0.5 cursor-pointer"
           :class="{ enabled: script_folder.enabled }"
           :title="t`批量开关文件夹内脚本`"
           @click.stop="script_folder.enabled = !script_folder.enabled"

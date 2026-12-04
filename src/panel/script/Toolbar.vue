@@ -75,7 +75,11 @@ function onFolderEditorSubmit(target: 'global' | 'character' | 'preset', result:
   getScriptsStoreByType(target).script_trees.push(ScriptFolder.parse(result));
 }
 
-const { open: openFileDialog, onChange, reset } = useFileDialog({
+const {
+  open: openFileDialog,
+  onChange,
+  reset,
+} = useFileDialog({
   accept: '.json',
   multiple: true,
   directory: false,

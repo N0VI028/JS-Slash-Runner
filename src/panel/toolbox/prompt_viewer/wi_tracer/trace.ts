@@ -94,7 +94,9 @@ function setupWorldInfoTracer(): void {
   }
 
   useEventSourceOn(event_types.GENERATION_STARTED, (_type, _options, dry_run) => {
-    if (!wi_tracer_enabled.value) return;
+    if (!wi_tracer_enabled.value) {
+      return;
+    }
     if (!dry_run) {
       tracer_state.entries = null;
       tracer_state.ext = [];
@@ -103,12 +105,16 @@ function setupWorldInfoTracer(): void {
   });
 
   useEventSourceOn(event_types.WORLD_INFO_ACTIVATED, entries => {
-    if (!wi_tracer_enabled.value) return;
+    if (!wi_tracer_enabled.value) {
+      return;
+    }
     tracer_state.entries = snapshotEntries(entries);
   });
 
   useEventSourceOn(event_types.CHAT_COMPLETION_SETTINGS_READY, data => {
-    if (!wi_tracer_enabled.value) return;
+    if (!wi_tracer_enabled.value) {
+      return;
+    }
     // 必须在监听器内同步快照 extension_prompts 与 type
     tracer_state.ext = snapshotExtensionPrompts();
     tracer_state.type = String((data as { type?: unknown })?.type ?? 'normal');
@@ -122,7 +128,9 @@ function setupWorldInfoTracer(): void {
  * @param entries 事件负载数据
  */
 function snapshotEntries(entries: unknown): WiEntrySnapshot[] {
-  if (!Array.isArray(entries)) return [];
+  if (!Array.isArray(entries)) {
+    return [];
+  }
   return entries
     .filter((entry): entry is Record<string, unknown> => typeof entry === 'object' && entry !== null)
     .map(entry => ({
@@ -163,10 +171,15 @@ function buildIdentifierMap(display: DisplayMessage[]): Map<string, DisplayMessa
   for (const item of display) {
     for (const child of item.children) {
       const id = child.info.identifier;
-      if (!id) continue;
+      if (!id) {
+        continue;
+      }
       const list = map.get(id);
-      if (list) list.push(item);
-      else map.set(id, [item]);
+      if (list) {
+        list.push(item);
+      } else {
+        map.set(id, [item]);
+      }
     }
   }
   return map;
@@ -209,7 +222,9 @@ async function buildReport(messages: SendingMessage[]): Promise<WiTraceReport> {
   const report: WiTraceReport = { activatedCount: entries.length, segments: [] };
 
   const root = (promptManager as unknown as { messages?: unknown })?.messages;
-  if (!root) return report;
+  if (!root) {
+    return report;
+  }
 
   const ctx = createTraceContext(root, messages, report);
   await resolveChannels(buckets, ctx);
@@ -238,10 +253,14 @@ async function resolveChannels(buckets: WiBuckets, ctx: TraceContext): Promise<v
  */
 function resolveCharacterDescription(ctx: TraceContext): void {
   const content = String(getCharacterCardFields().description ?? '');
-  if (!content.trim()) return;
+  if (!content.trim()) {
+    return;
+  }
 
   const target = findDisplayTarget(ctx.by_identifier, 'charDescription', null);
-  if (!target) return;
+  if (!target) {
+    return;
+  }
 
   addSegment(ctx, {
     index: target.display.index,
@@ -260,10 +279,14 @@ function resolveCharacterDescription(ctx: TraceContext): void {
  */
 function resolvePersonaDescription(ctx: TraceContext): void {
   const content = String(power_user.persona_description ?? '');
-  if (!content.trim()) return;
+  if (!content.trim()) {
+    return;
+  }
 
   const target = findDisplayTarget(ctx.by_identifier, 'personaDescription', null);
-  if (!target) return;
+  if (!target) {
+    return;
+  }
 
   addSegment(ctx, {
     index: target.display.index,
@@ -303,12 +326,18 @@ function pushMainBlockSegments(segments: WiSegment[], target: DisplayTarget, pre
  * @param ctx 溯源上下文
  */
 function resolveMainBlock(segments: WiSegment[], identifier: string, ctx: TraceContext): void {
-  if (!segments.length) return;
+  if (!segments.length) {
+    return;
+  }
   const target = findDisplayTarget(ctx.by_identifier, identifier, null);
-  if (!target) return;
+  if (!target) {
+    return;
+  }
 
   const prefix = getWiFormatPrefixLength();
-  if (prefix === null) return;
+  if (prefix === null) {
+    return;
+  }
 
   pushMainBlockSegments(segments, target, prefix, ctx);
 }
@@ -320,7 +349,9 @@ function resolveMainBlock(segments: WiSegment[], identifier: string, ctx: TraceC
  */
 async function resolveInjections(buckets: WiBuckets, ctx: TraceContext): Promise<void> {
   const queries = collectInjectionQueries(buckets);
-  if (!queries.length) return;
+  if (!queries.length) {
+    return;
+  }
 
   const max_number = getMaxChatHistoryNumber(ctx.display);
   const total_injections = await countAllInjections();
@@ -347,7 +378,9 @@ function collectInjectionQueries(buckets: WiBuckets): InjectionQuery[] {
     }));
 
   const note_query = getAuthorNoteInjectionQuery(buckets);
-  if (note_query) queries.push(note_query);
+  if (note_query) {
+    queries.push(note_query);
+  }
 
   return queries;
 }
@@ -373,14 +406,24 @@ function toInjectionParts(segments: WiSegment[], spans?: Array<{ start: number; 
  * @param buckets 分桶集合
  */
 function getAuthorNoteInjectionQuery(buckets: WiBuckets): InjectionQuery | null {
-  if (!buckets.anTop.length && !buckets.anBottom.length) return null;
-  if (!shouldWIAddPrompt) return null;
-  if (chat_metadata[metadata_keys.position] !== extension_prompt_types.IN_CHAT) return null;
+  if (!buckets.anTop.length && !buckets.anBottom.length) {
+    return null;
+  }
+  if (!shouldWIAddPrompt) {
+    return null;
+  }
+  if (chat_metadata[metadata_keys.position] !== extension_prompt_types.IN_CHAT) {
+    return null;
+  }
 
   const value = extSnapshotValue(NOTE_MODULE_NAME);
-  if (!value) return null;
+  if (!value) {
+    return null;
+  }
   const spans = decomposeAuthorNote(value, buckets.anTop, buckets.anBottom);
-  if (!spans.verified) return null;
+  if (!spans.verified) {
+    return null;
+  }
 
   const depth = Number(chat_metadata[metadata_keys.depth] ?? 4);
   const role = Number(chat_metadata[metadata_keys.role] ?? 0);
@@ -420,7 +463,9 @@ async function resolveSingleInjection(
   const ext = await getMemoizedExtPart(query.depth, query.role);
   const part = ext.parts.find(item => item.key === query.key);
 
-  if (block_index === -1 || !part) return;
+  if (block_index === -1 || !part) {
+    return;
+  }
 
   const before_count = await countInjectionsBefore(query.depth);
   const target = resolveDepthBlockTarget({
@@ -432,7 +477,9 @@ async function resolveSingleInjection(
     block_index,
     role: query.role,
   });
-  if (!target) return;
+  if (!target) {
+    return;
+  }
 
   pushInjectionParts(query, part, target, ext.value, ctx);
 }
@@ -458,7 +505,9 @@ function pushInjectionParts(
   const anchor = locateFromEnd(content, ext_value, part) ?? content.length - ext_value.length + part.start;
 
   for (const item of query.parts) {
-    if (!item.entry) continue;
+    if (!item.entry) {
+      continue;
+    }
     const start = target.child.start + anchor - lead_skip + item.rawStart;
     addSegment(ctx, {
       index: target.display.index,
@@ -476,17 +525,27 @@ function pushInjectionParts(
  * @param ctx 溯源上下文
  */
 function resolveAuthorsNoteMessage(buckets: WiBuckets, ctx: TraceContext): void {
-  if (!buckets.anTop.length && !buckets.anBottom.length) return;
-  if (chat_metadata[metadata_keys.position] === extension_prompt_types.IN_CHAT) return;
-  if (!shouldWIAddPrompt) return;
+  if (!buckets.anTop.length && !buckets.anBottom.length) {
+    return;
+  }
+  if (chat_metadata[metadata_keys.position] === extension_prompt_types.IN_CHAT) {
+    return;
+  }
+  if (!shouldWIAddPrompt) {
+    return;
+  }
 
   const value = extSnapshotValue(NOTE_MODULE_NAME);
   const target = findDisplayTarget(ctx.by_identifier, 'authorsNote', null);
-  if (!target || !value) return;
+  if (!target || !value) {
+    return;
+  }
 
   const content = textContent(target.child.info.content);
   const spans = decomposeAuthorNote(value, buckets.anTop, buckets.anBottom);
-  if (!spans.verified) return;
+  if (!spans.verified) {
+    return;
+  }
 
   const shift = content.length - value.length;
   pushNoteSegments(buckets.anTop, spans.topSpans, target.child.start, target.display.index, ctx);
@@ -530,11 +589,15 @@ function resolveExamples(buckets: WiBuckets, ctx: TraceContext): void {
 
   for (const item of ctx.display) {
     const match = /^dialogueExamples (\d+)-(\d+)$/.exec(item.info.identifier ?? '');
-    if (!match) continue;
+    if (!match) {
+      continue;
+    }
 
     const [group_index, message_index] = [Number(match[1]), Number(match[2])];
     const group = composition[group_index];
-    if (!group || group.source !== 'wi' || !group.entry) continue;
+    if (!group || group.source !== 'wi' || !group.entry) {
+      continue;
+    }
 
     if (!contents_cache.has(group_index)) {
       contents_cache.set(group_index, getExampleMessageContents(group.block));

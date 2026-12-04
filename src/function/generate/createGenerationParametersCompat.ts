@@ -66,7 +66,11 @@ async function createGenerationParametersFallback(
   model: string,
   type: string,
   messages: any[],
-  { jsonSchema = null, tools, tool_choice }: { jsonSchema?: any; tools?: ToolDefinition[]; tool_choice?: ToolChoice } = {},
+  {
+    jsonSchema = null,
+    tools,
+    tool_choice,
+  }: { jsonSchema?: any; tools?: ToolDefinition[]; tool_choice?: ToolChoice } = {},
 ): Promise<{ generate_data: any; stream?: boolean; canMultiSwipe?: boolean }> {
   const { chat_completion_sources, getChatCompletionModel } = (await import('@sillytavern/scripts/openai')) as any;
   const { getCustomStoppingStrings } = (await import('@sillytavern/scripts/power-user')) as any;
@@ -97,7 +101,7 @@ async function createGenerationParametersFallback(
   // getChatCompletionModel 在不同版本中签名不同
   // 新版本 (>= 1.15.0): getChatCompletionModel(settings)  接收 settings 对象
   // 旧版本 (< 1.15.0): getChatCompletionModel(source)    接收 source 字符串
-  let currentModel = model;
+  let currentModel: typeof model;
   try {
     currentModel = getChatCompletionModelCompat(getChatCompletionModel, settings);
   } catch {

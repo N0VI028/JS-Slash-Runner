@@ -10,7 +10,9 @@ let parentDocumentProxy;
 
 // 高性能的树遍历标记辅助函数，相比 querySelectorAll('*') 更省内存且快
 function markElementTree(el, id) {
-  if (!el || el.nodeType !== 1) return;
+  if (!el || el.nodeType !== 1) {
+    return;
+  }
   el.setAttribute('data-th-iframe-id', id);
   let child = el.firstElementChild;
   while (child) {
@@ -21,7 +23,9 @@ function markElementTree(el, id) {
 
 // 判断是否是 HTML 字符串的简易函数（优化了首尾空格和简单 HTML 标签检测）
 function isHtmlString(str) {
-  if (typeof str !== 'string') return false;
+  if (typeof str !== 'string') {
+    return false;
+  }
   const trimmed = str.trim();
   return trimmed.startsWith('<') && trimmed.endsWith('>') && trimmed.length >= 3;
 }
@@ -30,7 +34,7 @@ function isHtmlString(str) {
 function convertHtmlArguments(args, methodName) {
   const converted = [];
   for (let i = 0; i < args.length; i++) {
-    let arg = args[i];
+    const arg = args[i];
     if (isHtmlString(arg) && parentJQuery) {
       try {
         const jq = parentJQuery(arg);
@@ -195,7 +199,9 @@ try {
           cloned.setAttribute('data-th-iframe-id', iframeId);
         }
       }
-    } catch (e) {}
+    } catch {
+      // 忽略标记失败
+    }
     return cloned;
   };
 } catch (e) {
@@ -230,12 +236,8 @@ const isLocalJQueryValid = localJQuery && localJQuery !== parentJQuery;
 
 if (parentJQuery) {
   customJQuery = function (selector, context) {
-    let result;
-    try {
-      result = parentJQuery(selector, context);
-    } catch (e) {
-      throw e; // 如果是无效选择器报错，保留 jQuery 原生异常抛出行为
-    }
+    // 如果是无效选择器报错，保留 jQuery 原生异常抛出行为
+    const result = parentJQuery(selector, context);
     Object.setPrototypeOf(result, customJQuery.fn);
 
     // 如果 selector 是创建 HTML 元素的字符串，说明返回的是全新创建的元素，深度打标

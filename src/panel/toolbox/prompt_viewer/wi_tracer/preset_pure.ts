@@ -14,8 +14,12 @@ export const PRESET_MARKER_IDENTIFIERS = new Set(['main', 'nsfw', 'jailbreak', '
  * @param prompt 待判断的条目对象
  */
 export function isPresetPrompt(prompt: { identifier?: string; system_prompt?: boolean }): boolean {
-  if (!prompt?.identifier) return false;
-  if (PRESET_MARKER_IDENTIFIERS.has(prompt.identifier)) return true;
+  if (!prompt?.identifier) {
+    return false;
+  }
+  if (PRESET_MARKER_IDENTIFIERS.has(prompt.identifier)) {
+    return true;
+  }
   return prompt.system_prompt !== true;
 }
 
@@ -40,9 +44,13 @@ export function verifyRelativePresetContentPure(
   prefer_jailbreak: boolean,
   substitute_fn: (text: string, params?: Record<string, unknown>) => string,
 ): boolean {
-  if (display_text === preset_content) return true;
+  if (display_text === preset_content) {
+    return true;
+  }
   try {
-    if (display_text === substitute_fn(preset_content)) return true;
+    if (display_text === substitute_fn(preset_content)) {
+      return true;
+    }
   } catch {
     // 宏替换失败忽略
   }
@@ -51,7 +59,9 @@ export function verifyRelativePresetContentPure(
   const is_main = identifier === 'main' && card_system && prefer_system;
   const is_jailbreak = identifier === 'jailbreak' && card_jailbreak && prefer_jailbreak;
   const card_text = is_main ? card_system : is_jailbreak ? card_jailbreak : null;
-  if (!card_text) return false;
+  if (!card_text) {
+    return false;
+  }
 
   return display_text === card_text || display_text === substitute_fn(card_text, { original: preset_content });
 }

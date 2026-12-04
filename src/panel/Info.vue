@@ -15,10 +15,7 @@
         </div>
       </div>
       <div class="flex justify-center gap-0.75">
-        <a
-          href="https://n0vi028.github.io/JS-Slash-Runner-Doc"
-          target="_blank"
-        >
+        <a href="https://n0vi028.github.io/JS-Slash-Runner-Doc" target="_blank">
           <i class="fa-solid fa-book"></i>
         </a>
         <a href="https://github.com/N0VI028/JS-Slash-Runner" target="_blank">

@@ -138,7 +138,9 @@ async function formatMacros(): Promise<string> {
     const macroList = MacroRegistry.getAllMacros({ excludeAliases: true });
 
     const transform_description = (description: string) => {
-      if (!description) return 'N/A';
+      if (!description) {
+        return 'N/A';
+      }
       const content = $('<span>').html(description);
       return content
         .text()
@@ -163,9 +165,12 @@ async function formatMacros(): Promise<string> {
 
         md += `### ${sig}\n`;
         md += `- **Description**: ${transform_description(macro.description)}\n`;
-        if (macro.returns) md += `- **Returns**: ${macro.returns}\n`;
-        if (macro.aliases?.length)
+        if (macro.returns) {
+          md += `- **Returns**: ${macro.returns}\n`;
+        }
+        if (macro.aliases?.length) {
           md += `- **Aliases**: ${macro.aliases.map((a: any) => `{{${a.alias}}}`).join(', ')}\n`;
+        }
         md += `\n`;
       });
 

@@ -31,7 +31,9 @@ export function toWiMarks(segments: WiTraceSegment[]): WiMark[] {
   let last_end = -1;
 
   for (const segment of sorted) {
-    if (segment.start < last_end) continue;
+    if (segment.start < last_end) {
+      continue;
+    }
     marks.push(toMark(segment));
     last_end = segment.end;
   }
@@ -91,8 +93,12 @@ export function splitBySpans(text: string, base: number, marks: WiMark[]): TextP
   for (const mark of marks) {
     const from = Math.max(mark.start - base, cursor);
     const to = Math.min(mark.end - base, text.length);
-    if (to <= cursor || from >= text.length) continue;
-    if (from > cursor) pieces.push({ text: text.slice(cursor, from) });
+    if (to <= cursor || from >= text.length) {
+      continue;
+    }
+    if (from > cursor) {
+      pieces.push({ text: text.slice(cursor, from) });
+    }
     pieces.push({ text: text.slice(from, to), mark });
     cursor = to;
   }

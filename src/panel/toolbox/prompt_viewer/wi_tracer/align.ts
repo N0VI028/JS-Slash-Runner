@@ -26,7 +26,9 @@ export type ProjectedSpan = { start: number; end: number };
 function commonPrefixLength(a: string, b: string): number {
   const max = Math.min(a.length, b.length);
   let i = 0;
-  while (i < max && a[i] === b[i]) i++;
+  while (i < max && a[i] === b[i]) {
+    i++;
+  }
   return i;
 }
 
@@ -37,7 +39,9 @@ function commonPrefixLength(a: string, b: string): number {
  */
 function commonSuffixLength(a: string, b: string): number {
   let i = 0;
-  while (i < a.length && i < b.length && a[a.length - 1 - i] === b[b.length - 1 - i]) i++;
+  while (i < a.length && i < b.length && a[a.length - 1 - i] === b[b.length - 1 - i]) {
+    i++;
+  }
   return i;
 }
 
@@ -61,9 +65,11 @@ export function alignMessages(display: MessageLike[], messages: MessageLike[]): 
 
   while (i < display.length && j < messages.length) {
     const step = decideStep(display, messages, i, j);
-    if (step === 'skip-post') j++;
-    else if (step === 'skip-display') i++;
-    else {
+    if (step === 'skip-post') {
+      j++;
+    } else if (step === 'skip-display') {
+      i++;
+    } else {
       pairs.set(i, { messageIndex: j, pre: display[i].content, post: messages[j].content });
       i++;
       j++;
@@ -86,12 +92,20 @@ export function alignMessages(display: MessageLike[], messages: MessageLike[]): 
 function decideStep(display: MessageLike[], messages: MessageLike[], i: number, j: number): AlignStep {
   const d = display[i];
   const m = messages[j];
-  if (!d.content) return 'skip-display';
-  if (!m.content) return 'skip-post';
-  if (sameMessage(d, m)) return 'pair';
+  if (!d.content) {
+    return 'skip-display';
+  }
+  if (!m.content) {
+    return 'skip-post';
+  }
+  if (sameMessage(d, m)) {
+    return 'pair';
+  }
 
   const lookahead = findLookahead(display, messages, i, j);
-  if (lookahead) return lookahead;
+  if (lookahead) {
+    return lookahead;
+  }
   return d.role === m.role ? 'pair' : 'skip-post';
 }
 
@@ -105,8 +119,12 @@ function decideStep(display: MessageLike[], messages: MessageLike[], i: number, 
  */
 function findLookahead(display: MessageLike[], messages: MessageLike[], i: number, j: number): AlignStep | null {
   for (let k = 1; k <= LOOKAHEAD_MAX; k++) {
-    if (j + k < messages.length && sameMessage(display[i], messages[j + k])) return 'skip-post';
-    if (i + k < display.length && sameMessage(display[i + k], messages[j])) return 'skip-display';
+    if (j + k < messages.length && sameMessage(display[i], messages[j + k])) {
+      return 'skip-post';
+    }
+    if (i + k < display.length && sameMessage(display[i + k], messages[j])) {
+      return 'skip-display';
+    }
   }
   return null;
 }
@@ -130,15 +148,21 @@ function sameMessage(a: MessageLike, b: MessageLike): boolean {
  * @param end 段终点（pre 坐标系）
  */
 export function projectSpan(pre: string, post: string, start: number, end: number): ProjectedSpan | null {
-  if (pre === post) return { start, end };
+  if (pre === post) {
+    return { start, end };
+  }
 
   const head = commonPrefixLength(pre, post);
   const tail = Math.min(commonSuffixLength(pre, post), pre.length - head, post.length - head);
   const shift = post.length - pre.length;
   const pre_tail_start = pre.length - tail;
 
-  if (end <= head) return { start, end };
-  if (start >= pre_tail_start) return { start: start + shift, end: end + shift };
+  if (end <= head) {
+    return { start, end };
+  }
+  if (start >= pre_tail_start) {
+    return { start: start + shift, end: end + shift };
+  }
   return relocateSpan(pre, post, start, end);
 }
 
@@ -158,7 +182,9 @@ function relocateSpan(pre: string, post: string, start: number, end: number): Pr
     return { start: first, end: first + expected.length };
   }
   const rendered_hit = matchRenderedSpan(expected, post);
-  if (rendered_hit) return rendered_hit;
+  if (rendered_hit) {
+    return rendered_hit;
+  }
   if (start === 0 && end === pre.length) {
     return { start: 0, end: post.length };
   }
@@ -174,16 +200,25 @@ function relocateSpan(pre: string, post: string, start: number, end: number): Pr
  * @param post EJS 后消息内容
  */
 function matchRenderedSpan(expected: string, post: string): ProjectedSpan | null {
-  const literals = expected.split(/<%[\s\S]*?%>/).map(literal => literal.trim()).filter(literal => literal !== '');
-  if (literals.length === 0) return null;
+  const literals = expected
+    .split(/<%[\s\S]*?%>/)
+    .map(literal => literal.trim())
+    .filter(literal => literal !== '');
+  if (literals.length === 0) {
+    return null;
+  }
 
   let cursor = 0;
   let start = -1;
   for (const lit of literals) {
     const at = post.indexOf(lit, cursor);
-    if (at === -1) continue;
+    if (at === -1) {
+      continue;
+    }
     if (start === -1) {
-      if (post.indexOf(lit) !== post.lastIndexOf(lit)) return null;
+      if (post.indexOf(lit) !== post.lastIndexOf(lit)) {
+        return null;
+      }
       start = at;
     }
     cursor = at + lit.length;

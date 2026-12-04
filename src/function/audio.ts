@@ -55,13 +55,19 @@ export function getAudioList(type: 'bgm' | 'ambient'): Audio[] {
 
 export function replaceAudioList(type: 'bgm' | 'ambient', audio_list: AudioWithOptionalTitle[]): void {
   const store = get_store_by_type(type);
-  store.playlist = audio_list.map((item: AudioWithOptionalTitle) => ({ title: item.title || handle_url_to_title(item.url), url: item.url }));
+  store.playlist = audio_list.map((item: AudioWithOptionalTitle) => ({
+    title: item.title || handle_url_to_title(item.url),
+    url: item.url,
+  }));
 }
 
 export function appendAudioList(type: 'bgm' | 'ambient', audio_list: AudioWithOptionalTitle[]): void {
   const store = get_store_by_type(type);
   store.playlist.push(
-    ...audio_list.map((item: AudioWithOptionalTitle) => ({ title: item.title || handle_url_to_title(item.url), url: item.url })),
+    ...audio_list.map((item: AudioWithOptionalTitle) => ({
+      title: item.title || handle_url_to_title(item.url),
+      url: item.url,
+    })),
   );
 }
 

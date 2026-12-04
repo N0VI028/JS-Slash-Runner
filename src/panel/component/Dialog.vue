@@ -249,7 +249,9 @@ function openGuidePopup() {
  * @description 支持多种CSS单位转换为像素值，包括视口单位、百分比、rem等
  */
 const convertToPixels = (value: string | number, dimension: 'width' | 'height' = 'width'): number => {
-  if (typeof value === 'number') return value;
+  if (typeof value === 'number') {
+    return value;
+  }
   if (value.endsWith('vw')) {
     return (parseFloat(value) * window_width.value) / 100;
   }
@@ -304,7 +306,9 @@ function broadcastMobileStackChange() {
 
 if (typeof window !== 'undefined') {
   useEventListener(window, MOBILE_STACK_EVENT, () => {
-    if (!is_mobile) return;
+    if (!is_mobile) {
+      return;
+    }
     updateMobileStackIndex();
   });
 }
@@ -434,7 +438,9 @@ function pickPersistedValue(
  * @description 将浮窗的当前位置保存到本地存储中，仅在非移动端且有storageId时生效
  */
 function savePosition(left: number, top: number) {
-  if (!__storage_key || is_mobile) return;
+  if (!__storage_key || is_mobile) {
+    return;
+  }
   try {
     position_storage.value.left = left;
     position_storage.value.top = top;
@@ -450,7 +456,9 @@ function savePosition(left: number, top: number) {
  * @description 将浮窗的当前大小保存到本地存储中，移动端和桌面端分别存储不同的字段
  */
 function saveSize(width: number, height: number) {
-  if (!__storage_key) return;
+  if (!__storage_key) {
+    return;
+  }
   try {
     if (is_mobile) {
       size_storage.value.mobileHeight = height;
@@ -469,7 +477,9 @@ function saveSize(width: number, height: number) {
  * @description 从本地存储中加载之前保存的浮窗位置，仅在非移动端且有storageId时生效
  */
 function loadPosition(): { left: number; top: number } | null {
-  if (!__storage_key || is_mobile) return null;
+  if (!__storage_key || is_mobile) {
+    return null;
+  }
   try {
     const parsed = position_storage.value;
     const picked = pickPersistedValue(parsed, ['left', 'top'] as const, ['mobileLeft', 'mobileTop'] as const);
@@ -488,7 +498,9 @@ function loadPosition(): { left: number; top: number } | null {
  * @description 从本地存储中加载之前保存的浮窗大小，移动端和桌面端分别处理不同的存储字段
  */
 function loadSize(): { width: number; height: number } | null {
-  if (!__storage_key) return null;
+  if (!__storage_key) {
+    return null;
+  }
   try {
     const parsed = size_storage.value;
     if (is_mobile) {
@@ -955,7 +967,9 @@ const startMobileResize = (direction: string, event: PointerEvent) => {
  * 包括最小/最大尺寸限制、实时更新和事件发射
  */
 const startResize = (direction: string, event: PointerEvent) => {
-  if (!props.resizable || is_collapsed.value) return;
+  if (!props.resizable || is_collapsed.value) {
+    return;
+  }
   if (is_mobile) {
     startMobileResize(direction, event);
     return;

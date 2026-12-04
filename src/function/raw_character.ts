@@ -115,7 +115,9 @@ export class RawCharacter {
       }
 
       const currentChat = await chatResponse.json();
-      if (!Array.isArray(currentChat)) return;
+      if (!Array.isArray(currentChat)) {
+        return;
+      }
 
       if (!isGroupChat) {
         currentChat.shift();
@@ -184,13 +186,15 @@ export function getCharData(name: LiteralUnion<'current', string>): v1CharData |
     name = !name ? 'current' : name;
 
     const characterData = RawCharacter.find({ name });
-    if (!characterData) return null;
+    if (!characterData) {
+      return null;
+    }
 
     const character = new RawCharacter(characterData);
     return character.getCardData();
   } catch (err) {
     const error = err as Error;
-    throw Error(`获取${name ? ` '${name}' ` : '未知'}角色卡数据失败: ${error.message}`);
+    throw Error(`获取${name ? ` '${name}' ` : '未知'}角色卡数据失败: ${error.message}`, { cause: err });
   }
 }
 

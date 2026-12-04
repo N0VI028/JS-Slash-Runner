@@ -95,5 +95,18 @@ export default [
     },
   },
   eslintConfigPrettier,
-  globalIgnores(['dist/**', 'node_modules/**', 'eslint.config.mjs', 'postcss.config.js', 'vite.config.ts']),
+  {
+    rules: {
+      curly: ['error', 'all'],
+    },
+  },
+  globalIgnores([
+    'dist/**',
+    'node_modules/**',
+    'eslint.config.mjs',
+    'postcss.config.js',
+    'vite.config.ts',
+    'src/panel/toolbox/variable_manager_deprecated/**',
+    'src/panel/toolbox/VariableManager_deprecated.vue',
+  ]),
 ];

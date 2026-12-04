@@ -13,8 +13,7 @@
       <h3>{{ t`编辑音频项` }}</h3>
       <div class="flex flex-col gap-0.5">
         <label>
-          <strong>{{ t`标题` }}</strong
-          ><small class="block">{{ t`留空将自动从链接中提取文件名` }}</small>
+          <strong>{{ t`标题` }}</strong><small class="block">{{ t`留空将自动从链接中提取文件名` }}</small>
           <input v-model="title" type="text" class="text_pole" :placeholder="t`音频标题（可选）`" />
         </label>
         <label>

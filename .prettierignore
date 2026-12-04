@@ -1,1 +1,3 @@
 dist
+src/panel/toolbox/variable_manager_deprecated
+src/panel/toolbox/VariableManager_deprecated.vue
