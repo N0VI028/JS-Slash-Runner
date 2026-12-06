@@ -4232,29 +4232,29 @@ declare const Mvu: {
    * // 使用内置更新任务让额外模型生成变量更新块, 并应用到最新楼层
    * const update_block = await Mvu.invokeExtraModelWithStrategy();
    * if (update_block !== null) {
-   *     const old_data = Mvu.getMvuData({ type: 'message', message_id: 'latest' });
-   *     const new_data = await Mvu.parseMessage(update_block, old_data);
-   *     await Mvu.replaceMvuData(new_data, { type: 'message', message_id: 'latest' });
+   *   const old_data = Mvu.getMvuData({ type: 'message', message_id: 'latest' });
+   *   const new_data = await Mvu.parseMessage(update_block, old_data);
+   *   await Mvu.replaceMvuData(new_data, { type: 'message', message_id: 'latest' });
    * }
    *
    * @example
    * // 在内置更新任务后追加额外约束
    * const update_block = await Mvu.invokeExtraModelWithStrategy({
-   *     task_suffix: '本次只允许更新 `角色.神乐光` 下的变量。',
+   *   task_suffix: '本次只允许更新 `角色.神乐光` 下的变量。',
    * });
    *
    * @example
    * // 自定义任务并自行校验回复; 例如, 利用 MVU 已经配置好的额外模型进行剧情总结
    * const summary = await Mvu.invokeExtraModelWithStrategy({
-   *     task: '请用一句话总结最近一轮剧情, 并用 <summary></summary> 包裹。',
-   *     user_input: '请开始总结。',
-   *     validate_result: result => {
-   *         const matched = result.match(/<summary>([\s\S]*?)<\/summary>/);
-   *         if (!matched) {
-   *             throw new Error('回复中缺少 <summary> 标签');
-   *         }
-   *         return matched[1].trim();
-   *     },
+   *   task: '请用一句话总结最近一轮剧情, 并用 <summary></summary> 包裹。',
+   *   user_input: '请开始总结。',
+   *   validate_result: result => {
+   *     const matched = result.match(/<summary>([\s\S]*?)<\/summary>/);
+   *     if (!matched) {
+   *       throw new Error('回复中缺少 <summary> 标签');
+   *     }
+   *     return matched[1].trim();
+   *   },
    * });
    */
   invokeExtraModelWithStrategy: (options: Mvu.ExtraModelInvocationOptions) => Promise<string | null>;
