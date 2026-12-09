@@ -28,7 +28,8 @@ export function useCheckEnablementPopup(
         }
 
         if (!global_settings.settings.script.popuped.presets.includes(new_name)) {
-          global_settings.settings.script.popuped.presets.push(new_name);
+          const target_name = new_name;
+          global_settings.settings.script.popuped.presets.push(target_name);
           useModal({
             component: Popup,
             attrs: {
@@ -37,7 +38,11 @@ export function useCheckEnablementPopup(
                   name: t`确认`,
                   shouldEmphasize: true,
                   onClick: close => {
-                    preset_scripts.enabled = true;
+                    if (preset_name.value === target_name) {
+                      preset_scripts.enabled = true;
+                    } else if (!global_settings.settings.script.enabled.presets.includes(target_name)) {
+                      global_settings.settings.script.enabled.presets.push(target_name);
+                    }
                     close();
                   },
                 },
@@ -45,7 +50,7 @@ export function useCheckEnablementPopup(
               ],
             },
             slots: {
-              default: t`<div><h4>预设 '${new_name}' 中包含酒馆助手可用的嵌入式脚本</h4><h4>是否现在就启用它们?</h4><small>您可以选择否, 稍后在“酒馆助手-脚本库-预设脚本”中手动启用它们</small></div>`,
+              default: t`<div><h4>预设 '${target_name}' 中包含酒馆助手可用的嵌入式脚本</h4><h4>是否现在就启用它们?</h4><small>您可以选择否, 稍后在“酒馆助手-脚本库-预设脚本”中手动启用它们</small></div>`,
             },
           }).open();
         }
@@ -53,22 +58,7 @@ export function useCheckEnablementPopup(
       { immediate: true, flush: 'post' },
     );
   });
-  if (compare(version, '1.13.5', '>=')) {
-    eventSource.on(event_types.PRESET_RENAMED_BEFORE, ({ oldName, newName }: { oldName: string; newName: string }) => {
-      if (global_settings.settings.script.popuped.presets.includes(oldName)) {
-        _.pull(global_settings.settings.script.popuped.presets, oldName);
-        global_settings.settings.script.popuped.presets.push(newName);
-      }
-      if (global_settings.settings.script.enabled.presets.includes(oldName)) {
-        _.pull(global_settings.settings.script.enabled.presets, oldName);
-        global_settings.settings.script.enabled.presets.push(newName);
-      }
-    });
-    eventSource.on(event_types.PRESET_DELETED, ({ name }: { name: string }) => {
-      _.pull(global_settings.settings.script.popuped.presets, name);
-      _.pull(global_settings.settings.script.enabled.presets, name);
-    });
-  } else {
+  if (compare(version, '1.13.5', '<')) {
     eventSource.on(
       event_types.OAI_PRESET_CHANGED_AFTER,
       _.throttle(
