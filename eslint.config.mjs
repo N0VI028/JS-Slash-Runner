@@ -105,7 +105,7 @@ export default [
     'node_modules/**',
     'eslint.config.mjs',
     'postcss.config.js',
-    'vite.config.ts',
+    'vite.config.mts',
     'src/panel/toolbox/variable_manager_deprecated/**',
     'src/panel/toolbox/VariableManager_deprecated.vue',
   ]),
