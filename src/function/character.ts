@@ -119,6 +119,8 @@ type Payload = {
   character_version?: string;
   creator?: string;
   creator_notes?: string;
+  system_prompt?: string;
+  post_history_instructions?: string;
   extensions?: string;
 
   description?: string;
@@ -162,6 +164,8 @@ function fromCharacterToPayload(
     character_version: new_data.version ?? old_data?.data.character_version,
     creator: new_data.creator ?? old_data?.data.creator,
     creator_notes: new_data.creator_notes ?? old_data?.data.creator_notes,
+    system_prompt: old_data?.data.system_prompt,
+    post_history_instructions: old_data?.data.post_history_instructions,
     description: new_data.description ?? old_data?.data.description,
     first_mes: (new_data.first_messages?.[0] ?? old_data?.data.first_mes) || '',
     alternate_greetings: (new_data.first_messages?.slice(1) ?? old_data?.data.alternate_greetings) || [],
@@ -311,6 +315,13 @@ export async function replaceCharacter(
     throw Error(`角色卡 '${character_name_or_id}' 不存在`);
   }
 
+  if (characters[index].shallow) {
+    const avatar = characters[index].avatar;
+    await unshallowCharacter(String(index));
+    if (!characters[index] || characters[index].avatar !== avatar || characters[index].shallow) {
+      throw Error(`无法读取角色卡 '${character_name_or_id}' 的完整数据`);
+    }
+  }
   const target = characters[index];
   const payload = fromCharacterToPayload(character_name_or_id, character, target);
 

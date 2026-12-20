@@ -211,8 +211,12 @@ export async function writeExtensionField(
   if (!character) {
     return;
   }
+  const avatar = character.avatar;
   await unshallowCharacter(String(id));
   character = (characters as v1CharData[])[Number(id)];
+  if (!character || character.avatar !== avatar || character.shallow) {
+    throw Error(`无法读取角色卡 '${avatar}' 的完整数据`);
+  }
 
   if (_.isEqual(_.get(character.data.extensions, field), value)) {
     return;
@@ -248,6 +252,8 @@ export async function writeExtensionField(
     character_version: character.data.character_version,
     creator: character.data.creator,
     creator_notes: character.data.creator_notes,
+    system_prompt: character.data.system_prompt,
+    post_history_instructions: character.data.post_history_instructions,
     description: character.data.description,
     first_mes: character.data.first_mes,
     alternate_greetings: character.data.alternate_greetings,
