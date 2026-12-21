@@ -1,9 +1,10 @@
 import { useCharacterSettingsStore, usePresetSettingsStore } from '@/store/settings';
 
 export const useVariableSchemasStore = defineStore('variable_schemas', () => {
-  const global = ref<z.ZodType<any>>();
+  // Zod schema 实例不能被 Vue 深度代理。
+  const global = shallowRef<z.ZodType<any>>();
 
-  const preset = ref<z.ZodType<any>>();
+  const preset = shallowRef<z.ZodType<any>>();
   const preset_settings = usePresetSettingsStore();
   watch(
     () => preset_settings.name,
@@ -12,9 +13,9 @@ export const useVariableSchemasStore = defineStore('variable_schemas', () => {
     },
   );
 
-  const character = ref<z.ZodType<any>>();
-  const chat = ref<z.ZodType<any>>();
-  const message = ref<z.ZodType<any>>();
+  const character = shallowRef<z.ZodType<any>>();
+  const chat = shallowRef<z.ZodType<any>>();
+  const message = shallowRef<z.ZodType<any>>();
   const character_settings = useCharacterSettingsStore();
   watch(
     () => character_settings.avatar,

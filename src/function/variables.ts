@@ -12,27 +12,8 @@ export function registerVariableSchema(
   { type }: { type: 'global' | 'preset' | 'character' | 'chat' | 'message' },
 ) {
   const store = useVariableSchemasStore();
-  switch (type) {
-    case 'global': {
-      store.global = schema;
-      break;
-    }
-    case 'preset': {
-      store.preset = schema;
-      break;
-    }
-    case 'character': {
-      store.character = schema;
-      break;
-    }
-    case 'chat': {
-      store.chat = schema;
-      break;
-    }
-    case 'message': {
-      store.message = schema;
-      break;
-    }
+  if (['global', 'preset', 'character', 'chat', 'message'].includes(type)) {
+    store[type] = schema;
   }
 }
 
