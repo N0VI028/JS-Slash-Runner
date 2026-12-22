@@ -35,12 +35,19 @@ function render$mes($mes: JQuery<HTMLElement>, reload_memo: string): Runtime[] {
 }
 
 function renderMessages(ids: number[], reload_memo: string): Runtime[] {
-  const $mes = $('#chat > .mes').filter((_index, div) => _.includes(ids, Number($(div).attr('mesid'))));
+  if (!ids.length) return [];
+  if (ids.length === 1 && Number.isSafeInteger(ids[0])) {
+    return render$mes($(`#chat > .mes[mesid="${ids[0]}"]`), reload_memo);
+  }
+  const selected = new Set(ids);
+  const $mes = $('#chat > .mes').filter((_index, div) => selected.has(Number(div.getAttribute('mesid'))));
   return render$mes($mes, reload_memo);
 }
 
 export function calcToRender(depth: number, ignore_hidden: boolean): number[] {
-  const min_showed_message_id = Number($('#chat > .mes').first().attr('mesid'));
+  const first = document.querySelector('#chat > .mes');
+  if (!first) return [];
+  const min_showed_message_id = Number(first.getAttribute('mesid'));
 
   // 虽然两路可以合并，但是还是拆开，这样 !ignore_hidden 时性能应好一些
   if (!ignore_hidden) {
@@ -56,12 +63,9 @@ export function calcToRender(depth: number, ignore_hidden: boolean): number[] {
 }
 
 function auditRuntimes(runtimes: Runtime[], depth: number, ignore_hidden: boolean): Runtime[] {
-  const rendered = _.map(runtimes, runtime => runtime.message_id);
-  const to_render = calcToRender(depth, ignore_hidden);
-  return _.concat(
-    _.filter(runtimes, runtime => _.includes(to_render, runtime.message_id)),
-    renderMessages(_.difference(to_render, rendered), uuidv4()),
-  );
+  const wanted = new Set(calcToRender(depth, ignore_hidden));
+  const kept = runtimes.filter(runtime => wanted.delete(runtime.message_id));
+  return kept.concat(renderMessages([...wanted], uuidv4()));
 }
 
 function rerenderAll(depth: number, ignore_hidden: boolean): Runtime[] {
@@ -128,6 +132,19 @@ export const useMessageIframeRuntimesStore = defineStore('message_iframe_runtime
     eventSource.on(event, (message_id: number | string) => {
       if (global_settings.settings.render.enabled) {
         const numbered_message_id = Number(message_id);
+        const { depth, depth_ignore_hidden } = global_settings.settings.render;
+        if (Number.isSafeInteger(numbered_message_id) && depth === 0) {
+          const index = runtimes.value.findIndex(runtime => runtime.message_id === numbered_message_id);
+          const replacement =
+            numbered_message_id >= 0 &&
+            numbered_message_id < chat.length &&
+            !(depth_ignore_hidden && chat[numbered_message_id]?.is_system)
+              ? renderMessages([numbered_message_id], uuidv4())
+              : [];
+          if (index >= 0) runtimes.value.splice(index, 1, ...replacement);
+          else if (replacement.length) runtimes.value.push(...replacement);
+          return;
+        }
         runtimes.value = auditRuntimes(
           _.reject(runtimes.value, runtime => runtime.message_id === numbered_message_id),
           global_settings.settings.render.depth,
