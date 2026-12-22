@@ -1,7 +1,7 @@
 import '@/panel/render/use_collapse_code_block.scss';
 import { CollapseCodeBlock } from '@/type/settings';
 import { isFrontend } from '@/util/is_frontend';
-import { chat, event_types, eventSource } from '@sillytavern/script';
+import { chat, event_types } from '@sillytavern/script';
 
 function collapseCodeBlock(
   $pre: JQuery<HTMLPreElement>,
@@ -100,32 +100,47 @@ export function useCollapseCodeBlock(
   // 流式过程监听变化并应用折叠代码块功能
   const observer = new MutationObserver(() => {
     const chat_length = chat.length;
-    if (chat_length > 0) {
+    if (observed?.isConnected && observedId === chat_length - 1 && chat_length > 0) {
       collapseCodeBlockForMessageId(chat_length - 1, collapse_code_block.value, allow_streaming.value);
     }
   });
-  let during_observe = false;
-  eventSource.on(event_types.STREAM_TOKEN_RECEIVED, () => {
+  let observed: HTMLElement | undefined;
+  let observedId = -1;
+  const stop = () => {
+    observer.disconnect();
+    observed = undefined;
+    observedId = -1;
+  };
+  onScopeDispose(stop);
+  watch(collapse_code_block, value => {
+    if (value === 'none') stop();
+  });
+  useEventSourceOn(
+    [
+      event_types.MESSAGE_RECEIVED,
+      event_types.GENERATION_ENDED,
+      event_types.GENERATION_STOPPED,
+      event_types.CHAT_CHANGED,
+    ],
+    stop,
+  );
+  useEventSourceOn(event_types.STREAM_TOKEN_RECEIVED, () => {
     if (collapse_code_block.value === 'none') {
       return;
     }
-    if (during_observe) {
-      return;
-    }
-    during_observe = true;
+    if (observed?.isConnected && observedId === chat.length - 1) return;
+    stop();
     const $mes_text = $(`#chat > .mes[mesid=${chat.length - 1}]`).find('.mes_text');
     if ($mes_text.length === 0) {
       return;
     }
-    observer.observe($mes_text[0], { childList: true });
-    eventSource.once(event_types.MESSAGE_RECEIVED, () => {
-      observer.disconnect();
-      during_observe = false;
-    });
+    observed = $mes_text[0];
+    observedId = chat.length - 1;
+    observer.observe(observed, { childList: true });
   });
 
   ['chatLoaded', event_types.MORE_MESSAGES_LOADED].forEach(event => {
-    eventSource.on(event, () => {
+    useEventSourceOn(event, () => {
       if (collapse_code_block.value !== 'none') {
         collapseCodeBlockForAll(collapse_code_block.value, allow_streaming.value);
       }
@@ -138,7 +153,7 @@ export function useCollapseCodeBlock(
     event_types.MESSAGE_UPDATED,
     event_types.MESSAGE_SWIPED,
   ].forEach(event => {
-    eventSource.on(event, (message_id: number | string) => {
+    useEventSourceOn(event, (message_id: number | string) => {
       if (collapse_code_block.value !== 'none') {
         collapseCodeBlockForMessageId(Number(message_id), collapse_code_block.value, allow_streaming.value);
       }
