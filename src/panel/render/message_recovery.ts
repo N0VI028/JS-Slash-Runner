@@ -1,4 +1,5 @@
-import { chat, event_types, eventSource, isGenerating } from '@sillytavern/script';
+import { chat, event_types, eventSource, is_send_press } from '@sillytavern/script';
+import { is_group_generating } from '@sillytavern/scripts/group-chats';
 
 // TODO: extract out
 type Runtime = { message_id: number; reload_memo: string; elements: HTMLElement[] };
@@ -58,7 +59,7 @@ export function useMessageRecovery(enabled: Readonly<Ref<boolean>>, runtimes: Re
         pending.delete(body);
         continue;
       }
-      if (id === chat.length - 1 && isGenerating()) {
+      if (id === chat.length - 1 && (is_send_press || is_group_generating)) {
         continue;
       }
       pending.delete(body);
