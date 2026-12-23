@@ -128,6 +128,21 @@ export const useMessageIframeRuntimesStore = defineStore('message_iframe_runtime
     eventSource.on(event, (message_id: number | string) => {
       if (global_settings.settings.render.enabled) {
         const numbered_message_id = Number(message_id);
+        const { depth, depth_ignore_hidden } = global_settings.settings.render;
+        if (depth === 0) {
+          const index = runtimes.value.findIndex(runtime => runtime.message_id === numbered_message_id);
+          const replacement =
+            _.inRange(numbered_message_id, 0, chat.length) &&
+            !(depth_ignore_hidden && chat[numbered_message_id]?.is_system)
+              ? renderMessages([numbered_message_id], uuidv4())
+              : [];
+          if (index >= 0) {
+            runtimes.value.splice(index, 1, ...replacement);
+          } else if (replacement.length) {
+            runtimes.value.push(...replacement);
+          }
+          return;
+        }
         runtimes.value = auditRuntimes(
           _.reject(runtimes.value, runtime => runtime.message_id === numbered_message_id),
           global_settings.settings.render.depth,
