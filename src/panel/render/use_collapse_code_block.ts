@@ -1,7 +1,7 @@
 import '@/panel/render/use_collapse_code_block.scss';
 import { CollapseCodeBlock } from '@/type/settings';
 import { isFrontend } from '@/util/is_frontend';
-import { chat, event_types } from '@sillytavern/script';
+import { chat, event_types, eventSource } from '@sillytavern/script';
 
 function collapseCodeBlock(
   $pre: JQuery<HTMLPreElement>,
@@ -111,24 +111,28 @@ export function useCollapseCodeBlock(
     observed = undefined;
     observedId = -1;
   };
-  onScopeDispose(stop);
-  watch(collapse_code_block, value => {
-    if (value === 'none') stop();
+  watch([collapse_code_block.value, allow_streaming.value] as const, value => {
+    if (value[0] === 'none' || value[1] === false) {
+      stop();
+    }
   });
-  useEventSourceOn(
-    [
-      event_types.MESSAGE_RECEIVED,
-      event_types.GENERATION_ENDED,
-      event_types.GENERATION_STOPPED,
-      event_types.CHAT_CHANGED,
-    ],
-    stop,
-  );
-  useEventSourceOn(event_types.STREAM_TOKEN_RECEIVED, () => {
+
+  [
+    event_types.MESSAGE_RECEIVED,
+    event_types.GENERATION_ENDED,
+    event_types.GENERATION_STOPPED,
+    event_types.CHAT_CHANGED,
+  ].forEach(event => {
+    eventSource.on(event, stop);
+  });
+
+  eventSource.on(event_types.STREAM_TOKEN_RECEIVED, () => {
     if (collapse_code_block.value === 'none') {
       return;
     }
-    if (observed?.isConnected && observedId === chat.length - 1) return;
+    if (observed?.isConnected && observedId === chat.length - 1) {
+      return;
+    }
     stop();
     const $mes_text = $(`#chat > .mes[mesid=${chat.length - 1}]`).find('.mes_text');
     if ($mes_text.length === 0) {
@@ -140,7 +144,7 @@ export function useCollapseCodeBlock(
   });
 
   ['chatLoaded', event_types.MORE_MESSAGES_LOADED].forEach(event => {
-    useEventSourceOn(event, () => {
+    eventSource.on(event, () => {
       if (collapse_code_block.value !== 'none') {
         collapseCodeBlockForAll(collapse_code_block.value, allow_streaming.value);
       }
@@ -153,7 +157,7 @@ export function useCollapseCodeBlock(
     event_types.MESSAGE_UPDATED,
     event_types.MESSAGE_SWIPED,
   ].forEach(event => {
-    useEventSourceOn(event, (message_id: number | string) => {
+    eventSource.on(event, (message_id: number | string) => {
       if (collapse_code_block.value !== 'none') {
         collapseCodeBlockForMessageId(Number(message_id), collapse_code_block.value, allow_streaming.value);
       }
