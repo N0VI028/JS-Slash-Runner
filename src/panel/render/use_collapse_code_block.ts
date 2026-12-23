@@ -100,28 +100,47 @@ export function useCollapseCodeBlock(
   // 流式过程监听变化并应用折叠代码块功能
   const observer = new MutationObserver(() => {
     const chat_length = chat.length;
-    if (chat_length > 0) {
+    if (observed?.isConnected && observedId === chat_length - 1 && chat_length > 0) {
       collapseCodeBlockForMessageId(chat_length - 1, collapse_code_block.value, allow_streaming.value);
     }
   });
-  let during_observe = false;
+  let observed: HTMLElement | undefined;
+  let observedId = -1;
+  const stop = () => {
+    observer.disconnect();
+    observed = undefined;
+    observedId = -1;
+  };
+  watch([collapse_code_block.value, allow_streaming.value] as const, value => {
+    if (value[0] === 'none' || value[1] === false) {
+      stop();
+    }
+  });
+
+  [
+    event_types.MESSAGE_RECEIVED,
+    event_types.GENERATION_ENDED,
+    event_types.GENERATION_STOPPED,
+    event_types.CHAT_CHANGED,
+  ].forEach(event => {
+    eventSource.on(event, stop);
+  });
+
   eventSource.on(event_types.STREAM_TOKEN_RECEIVED, () => {
     if (collapse_code_block.value === 'none') {
       return;
     }
-    if (during_observe) {
+    if (observed?.isConnected && observedId === chat.length - 1) {
       return;
     }
-    during_observe = true;
+    stop();
     const $mes_text = $(`#chat > .mes[mesid=${chat.length - 1}]`).find('.mes_text');
     if ($mes_text.length === 0) {
       return;
     }
-    observer.observe($mes_text[0], { childList: true });
-    eventSource.once(event_types.MESSAGE_RECEIVED, () => {
-      observer.disconnect();
-      during_observe = false;
-    });
+    observed = $mes_text[0];
+    observedId = chat.length - 1;
+    observer.observe(observed, { childList: true });
   });
 
   ['chatLoaded', event_types.MORE_MESSAGES_LOADED].forEach(event => {
