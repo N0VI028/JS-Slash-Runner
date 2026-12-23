@@ -64,6 +64,18 @@
       <template #legend><i class="fa-solid fa-flask th-text-xs!" />{{ t`实验功能` }}</template>
       <div class="flex flex-col gap-0.5">
         <Item type="plain">
+          <template #title>{{ t`启用渲染恢复` }}</template>
+          <template #description>
+            {{
+              t`当其他插件修改了楼层消息时, 尝试恢复该楼层的前端界面渲染, 从而与其他插件相兼容; 不过可能导致与另外某些插件不兼容`
+            }}
+          </template>
+          <template #content>
+            <Toggle id="TH-render-use-message-recovery" v-model="use_message_recovery" />
+          </template>
+        </Item>
+        <Divider />
+        <Item type="plain">
           <template #title>{{ t`启用兜底清理` }}</template>
           <template #description>
             {{
@@ -123,6 +135,7 @@ const {
   allow_streaming,
   use_blob_url,
   use_cleanup_protector,
+  use_message_recovery,
   optimize_hljs,
   depth,
   depth_ignore_hidden,
@@ -166,7 +179,7 @@ const runtimes = usesManagedChatSurface
   ? ref<Array<{ message_id: number; reload_memo: string; elements: HTMLElement[] }>>([])
   : toRef(useMessageIframeRuntimesStore(), 'runtimes');
 if (!usesManagedChatSurface) {
-  useMessageRecovery(computed(() => enabled.value || macro_enabled.value));
+  useMessageRecovery(computed(() => (enabled.value || macro_enabled.value) && use_message_recovery.value), runtimes);
 }
 
 if (usesManagedChatSurface) {

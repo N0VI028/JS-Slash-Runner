@@ -65,6 +65,7 @@ export const GlobalSettings = z
         allow_streaming: z.boolean().default(false),
         use_blob_url: z.boolean().default(false),
         use_cleanup_protector: z.boolean().default(false),
+        use_message_recovery: z.boolean().default(false),
         optimize_hljs: z.boolean().default(true),
         // 之前没做判定, depth 可能被设置成 "", 因此 .catch
         depth: z.number().default(0).catch(0),

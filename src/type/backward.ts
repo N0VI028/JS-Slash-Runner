@@ -117,6 +117,7 @@ export const GlobalSettings = z
         allow_streaming: false,
         use_blob_url: settings.render.render_blob_url,
         use_cleanup_protector: false,
+        use_message_recovery: false,
         optimize_hljs: true,
         depth: settings.render.render_depth,
         depth_ignore_hidden: false,

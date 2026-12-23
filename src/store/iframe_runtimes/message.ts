@@ -1,7 +1,7 @@
 import { REQUEST_RENDER_MESSAGE_EVENT } from '@/panel/render/message_recovery';
 import { useGlobalSettingsStore } from '@/store/settings';
 import { isFrontend } from '@/util/is_frontend';
-import { chat, event_types, eventSource, isGenerating } from '@sillytavern/script';
+import { chat, event_types, eventSource } from '@sillytavern/script';
 import { uuidv4 } from '@sillytavern/scripts/utils';
 
 type Runtime = { message_id: number; reload_memo: string; elements: HTMLElement[] };
@@ -72,56 +72,6 @@ export const useMessageIframeRuntimesStore = defineStore('message_iframe_runtime
   const global_settings = useGlobalSettingsStore();
 
   const runtimes = ref<Runtime[]>([]);
-  // updateMessageBlock can replace just the body without a public render event.
-  // Observe only bodies with live frames. Never re-emit a generation or macro event.
-  const pending = new Map<HTMLElement, number>();
-  let flushTimer: ReturnType<typeof setTimeout> | undefined;
-  const flush = () => {
-    flushTimer = undefined;
-    for (const [body, id] of pending) {
-      const row = body.closest('#chat > .mes');
-      if (!row || row.getAttribute('mesid') !== String(id)) {
-        pending.delete(body);
-        continue;
-      }
-      if (id === chat.length - 1 && isGenerating()) continue;
-      pending.delete(body);
-      const runtime = runtimes.value.find(item => item.message_id === id);
-      if (!runtime || !runtime.elements.some(element => !element.isConnected)) continue;
-      const index = runtimes.value.indexOf(runtime);
-      runtimes.value.splice(index, 1, ...render$mes($(row as HTMLElement), uuidv4()));
-    }
-  };
-  function scheduleFlush() {
-    if (pending.size && flushTimer === undefined) flushTimer = setTimeout(flush, 0);
-  }
-  const observer = new MutationObserver(records => {
-    for (const record of records) {
-      if (!record.removedNodes.length) continue;
-      const body = record.target as HTMLElement;
-      const row = body.closest('#chat > .mes');
-      if (row) pending.set(body, Number(row.getAttribute('mesid')));
-    }
-    scheduleFlush();
-  });
-  watchEffect(() => {
-    observer.disconnect();
-    const bodies = new Set<HTMLElement>();
-    for (const runtime of runtimes.value) {
-      for (const element of runtime.elements) {
-        const body = element.closest<HTMLElement>('.mes_text');
-        if (body) bodies.add(body);
-      }
-    }
-    for (const body of bodies) observer.observe(body, { childList: true });
-    for (const body of pending.keys()) if (!bodies.has(body)) pending.delete(body);
-  });
-  useEventSourceOn([event_types.GENERATION_ENDED, event_types.GENERATION_STOPPED], scheduleFlush);
-  onScopeDispose(() => {
-    observer.disconnect();
-    clearTimeout(flushTimer);
-    pending.clear();
-  });
   watch(
     () =>
       [
