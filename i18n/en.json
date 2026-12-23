@@ -52,6 +52,8 @@
   "启用代码折叠": "Enable Code Folding",
   "允许流式渲染": "Enable Streaming Rendering",
   "在AI流式输出时就渲染，某些前端界面可能无法这样渲染。此外，这可能与某些脚本、插件、酒馆美化不兼容": "Render during AI streaming output, some frontend interfaces may not be rendered in this way. Also, this may be incompatible with some scripts, plugins, and SillyTavern theme",
+  "启用渲染恢复": "Enable Render Recovery",
+  "当其他插件修改了楼层消息时, 尝试恢复该楼层的前端界面渲染, 从而与其他插件相兼容; 不过可能导致与另外某些插件不兼容": "Try to restore rendered content after another extension modifies a chat message. This may conflict with some extensions.",
   "启用兜底清理": "Enable Cleanup Protector",
   "对脚本附加的界面如悬浮球等进行兜底清理, 以防脚本关闭后界面残留；但遇到这种情况更建议提醒脚本作者修复": "Try to cleanup interfaces attached by scripts like floating balls, avoiding the interface existing after the script is closed; it is recommended to notify the script author to fix the issue though.",
   "折叠指定类型的代码块，当选择“仅前端”时，将只折叠可渲染成前端界面但没被渲染的代码块": "Fold specified types of code blocks, when selecting \"Only Frontend\", only code blocks that can be rendered into frontend interface but not rendered will be folded",
