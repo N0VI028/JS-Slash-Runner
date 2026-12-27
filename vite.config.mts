@@ -64,7 +64,8 @@ export default defineConfig(({ mode }) => ({
       name: 'sillytavern_resolver',
       enforce: 'pre',
       resolveId(id) {
-        if (id.startsWith('@sillytavern/')) {
+        // Let Vitest mock host imports without resolving them to a real SillyTavern tree.
+        if (mode !== 'test' && id.startsWith('@sillytavern/')) {
           return {
             id: path.join(relative_sillytavern_path, id.replace('@sillytavern/', '')).replaceAll('\\', '/') + '.js',
             external: true,

@@ -85,7 +85,7 @@ export function useCollapseCodeBlock(
   allow_streaming: Readonly<Ref<boolean>>,
 ) {
   watch(
-    [collapse_code_block.value, allow_streaming.value] as const,
+    [collapse_code_block, allow_streaming] as const,
     (value, old_value) => {
       if (!_.isEqual(value, old_value)) {
         uncollapseCodeBlockForAll();
@@ -111,7 +111,7 @@ export function useCollapseCodeBlock(
     observed = undefined;
     observedId = -1;
   };
-  watch([collapse_code_block.value, allow_streaming.value] as const, value => {
+  watch([collapse_code_block, allow_streaming] as const, value => {
     if (value[0] === 'none' || value[1] === false) {
       stop();
     }
