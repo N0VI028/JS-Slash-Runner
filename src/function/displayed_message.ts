@@ -142,16 +142,30 @@ export async function refreshOneMessage(message_id: number, $mes?: JQuery<HTMLEl
     }
   }
 
-  $mes
-    .find('.mes_text')
-    .empty()
-    .append(
-      messageFormatting(chat_message.mes, chat_message.name, chat_message.is_system, chat_message.is_user, message_id),
-    );
+  const formatted = messageFormatting(
+    chat_message.mes,
+    chat_message.name,
+    chat_message.is_system,
+    chat_message.is_user,
+    message_id,
+  );
+  const $mes_text = $mes.find('.mes_text');
+  try {
+    $mes_text.empty().append(formatted);
+  } catch (error) {
+    console.warn('[TavernHelper] refreshOneMessage jQuery insertion failed, falling back to innerHTML', error);
+    $mes_text.each((_index, element) => {
+      element.innerHTML = formatted;
+    });
+  }
   $mes.find('pre code').each((_index, element) => {
-    highlight_code(element);
-    if ($(element).is('[data-highlighted="yes"]')) {
-      $(element).css('position', 'relative');
+    try {
+      highlight_code(element);
+      if ($(element).is('[data-highlighted="yes"]')) {
+        $(element).css('position', 'relative');
+      }
+    } catch (error) {
+      console.warn('[TavernHelper] highlight_code failed', error);
     }
   });
 
