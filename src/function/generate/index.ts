@@ -268,6 +268,19 @@ export function fromGenerateRawConfig(config: GenerateRawConfig): detail.Generat
   };
 }
 
+// MVU 独立更新预设的两个系统条目。不要根据用户输入、聊天历史或 should_silence 判断任务用途。
+function isMvuVariableUpdate(order: detail.GenerateParams['order']): boolean {
+  const hasSystemPrompt = (tag: string) =>
+    order?.some(
+      prompt =>
+        typeof prompt !== 'string' &&
+        prompt.role === 'system' &&
+        typeof prompt.content === 'string' &&
+        prompt.content.trimStart().startsWith(tag),
+    );
+  return Boolean(hasSystemPrompt('<mvu_persona>') && hasSystemPrompt('<mvu_delivery>'));
+}
+
 /**
  * 生成AI响应的核心函数
  * @param config 生成配置参数
@@ -329,7 +342,13 @@ async function iframeGenerate({
     const { processedUserInput, processedImageArray } = inputResult;
     imageProcessingSetup = inputResult.imageProcessingSetup;
 
-    await eventSource.emit(event_types.GENERATION_AFTER_COMMANDS, 'normal', {}, false);
+    const isMvuUpdate = !use_preset && isMvuVariableUpdate(order);
+    await eventSource.emit(
+      event_types.GENERATION_AFTER_COMMANDS,
+      isMvuUpdate ? 'quiet' : 'normal',
+      isMvuUpdate ? { automatic_trigger: true } : {},
+      false,
+    );
 
     // 2. 准备过滤后的基础数据
     const baseData = await prepareAndOverrideData(
@@ -365,6 +384,14 @@ async function iframeGenerate({
           processedUserInput,
         );
 
+    if (isMvuUpdate) {
+      // ACU 在此事件还会检查正文的向量召回。仅标记本次变量请求，不将标记序列化到请求体。
+      Object.defineProperty(generate_data, '_acu_bypass_vector_wait_gate', {
+        value: true,
+        enumerable: false,
+        configurable: true,
+      });
+    }
     await eventSource.emit(event_types.GENERATE_AFTER_DATA, generate_data, false);
     // 4. 根据 stream 参数决定生成方式
     const toolOptions = tools?.length ? { tools, tool_choice } : undefined;
